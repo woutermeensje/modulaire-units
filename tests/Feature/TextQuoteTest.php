@@ -70,6 +70,88 @@ class TextQuoteTest extends TestCase
         $this->actingAs($admin)->get(route('text-quotes.pdf', $quote))->assertOk()->assertHeader('Content-Type', 'application/pdf');
     }
 
+    public function test_a_sent_quote_can_be_edited_and_sent_again_under_the_same_number(): void
+    {
+        Mail::fake();
+        $admin = User::factory()->admin()->create();
+        $client = User::factory()->create(['email' => 'klant@example.com']);
+        $quote = TextQuote::factory()->create(['client_id' => $client->id, 'title' => 'Oude titel', 'body' => '<p>Oud</p>', 'sent_at' => now()->subWeek()]);
+        $number = $quote->number();
+
+        $this->actingAs($admin)->get(route('text-quotes.create'))->assertSee(route('text-quotes.edit', $quote), false);
+        $this->actingAs($admin)->get(route('text-quotes.edit', $quote))
+            ->assertOk()
+            ->assertSee('value="Oude titel"', false)
+            ->assertSee('&lt;p&gt;Oud&lt;/p&gt;', false)
+            ->assertSee('action="'.route('text-quotes.update', $quote).'"', false)
+            ->assertSee('formaction="'.route('text-quotes.preview-edit', $quote).'"', false);
+
+        $this->actingAs($admin)->put(route('text-quotes.update', $quote), [
+            'title' => 'Nieuwe titel',
+            'body' => '<p>Nieuw</p>',
+            'client_id' => $client->id,
+            'resend' => '1',
+        ])->assertRedirect(route('text-quotes.create'))->assertSessionHas('status');
+
+        $quote->refresh();
+        $this->assertSame(1, TextQuote::query()->count());
+        $this->assertSame($number, $quote->number());
+        $this->assertSame('Nieuwe titel', $quote->title);
+        $this->assertSame('<p>Nieuw</p>', $quote->body);
+        $this->assertTrue($quote->sent_at->isToday());
+
+        Mail::assertSent(TextQuoteSent::class, function (TextQuoteSent $mail) use ($number): bool {
+            return $mail->hasTo('klant@example.com')
+                && $mail->resent
+                && str_starts_with($mail->pdf, '%PDF')
+                && $mail->attachments()[0]->as === $number.'.pdf'
+                && str_contains($mail->render(), 'bijgewerkte offerte');
+        });
+    }
+
+    public function test_an_edit_can_be_saved_without_sending(): void
+    {
+        Mail::fake();
+        $admin = User::factory()->admin()->create();
+        $quote = TextQuote::factory()->create(['sent_at' => now()->subWeek()]);
+        $sentAt = $quote->sent_at->toDateTimeString();
+
+        $this->actingAs($admin)->put(route('text-quotes.update', $quote), [
+            'title' => 'Typfout eruit',
+            'body' => '<p>Tekst</p>',
+            'client_id' => $quote->client_id,
+            'resend' => '0',
+        ])->assertRedirect(route('text-quotes.create'));
+
+        $quote->refresh();
+        $this->assertSame('Typfout eruit', $quote->title);
+        $this->assertSame($sentAt, $quote->sent_at->toDateTimeString());
+        Mail::assertNothingSent();
+    }
+
+    public function test_the_edit_preview_uses_the_quote_number_without_saving(): void
+    {
+        Mail::fake();
+        $admin = User::factory()->admin()->create();
+        $quote = TextQuote::factory()->create(['title' => 'Blijft zo']);
+
+        $this->actingAs($admin)->post(route('text-quotes.preview-edit', $quote), ['title' => 'Voorbeeld', 'body' => '<p>Tekst</p>'])
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf');
+
+        $this->assertSame('Blijft zo', $quote->refresh()->title);
+        Mail::assertNothingSent();
+    }
+
+    public function test_only_admins_can_edit(): void
+    {
+        $client = User::factory()->create();
+        $quote = TextQuote::factory()->create(['client_id' => $client->id]);
+
+        $this->actingAs($client)->get(route('text-quotes.edit', $quote))->assertForbidden();
+        $this->actingAs($client)->put(route('text-quotes.update', $quote), ['title' => 'x', 'body' => '<p>x</p>', 'client_id' => $client->id])->assertForbidden();
+    }
+
     public function test_sending_needs_a_title_a_text_and_a_client(): void
     {
         Mail::fake();

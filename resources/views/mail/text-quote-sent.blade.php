@@ -3,7 +3,13 @@
 
 Beste {{ $quote->client->firstName() }},
 
-In de bijlage vind je de offerte {{ $quote->number() }}. Heb je vragen? Beantwoord deze mail of bel ons op {{ \App\Models\Setting::get('phone') }}.
+@if ($resent)
+In de bijlage vind je de bijgewerkte offerte {{ $quote->number() }}. Deze vervangt de versie die je eerder van ons kreeg.
+@else
+In de bijlage vind je de offerte {{ $quote->number() }}.
+@endif
+
+Heb je vragen? Beantwoord deze mail of bel ons op {{ \App\Models\Setting::get('phone') }}.
 
 {{ $siteName }}
 

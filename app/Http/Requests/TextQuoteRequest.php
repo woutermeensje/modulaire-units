@@ -26,7 +26,8 @@ class TextQuoteRequest extends FormRequest
     {
         return [
             'title' => ['required', 'string', 'max:255'],
-            'client_id' => [$this->routeIs('text-quotes.preview') ? 'nullable' : 'required', 'integer', Rule::exists('users', 'id')->where('is_admin', false)],
+            'client_id' => [$this->routeIs('text-quotes.preview', 'text-quotes.preview-edit') ? 'nullable' : 'required', 'integer', Rule::exists('users', 'id')->where('is_admin', false)],
+            'resend' => ['sometimes', 'boolean'],
             'body' => ['required', 'string', 'max:100000', function (string $attribute, mixed $value, Closure $fail): void {
                 if (RichText::isEmpty((string) $value)) {
                     $fail('Schrijf de tekst van de offerte.');

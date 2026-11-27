@@ -20,7 +20,11 @@ class TextQuoteSent extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public function __construct(public TextQuote $quote, public string $pdf) {}
+    /**
+     * @param  bool  $resent  True when the quote was changed after it was sent before: the mail then says this PDF
+     *                        replaces the earlier one.
+     */
+    public function __construct(public TextQuote $quote, public string $pdf, public bool $resent = false) {}
 
     public function envelope(): Envelope
     {
@@ -34,7 +38,7 @@ class TextQuoteSent extends Mailable
 
     public function content(): Content
     {
-        return new Content(markdown: 'mail.text-quote-sent', with: ['siteName' => Setting::get('site_name')]);
+        return new Content(markdown: 'mail.text-quote-sent', with: ['siteName' => Setting::get('site_name'), 'resent' => $this->resent]);
     }
 
     /**

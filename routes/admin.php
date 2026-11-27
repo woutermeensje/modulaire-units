@@ -63,6 +63,9 @@ Route::middleware('auth')->group(function (): void {
         Route::post('account/tekst-offerte/voorbeeld-pdf', [TextQuoteController::class, 'preview'])->name('text-quotes.preview');
         Route::post('account/tekst-offerte', [TextQuoteController::class, 'send'])->middleware('throttle:20,1,text-quote-send')->name('text-quotes.send');
         Route::get('account/tekst-offertes/{textQuote}/pdf', [TextQuoteController::class, 'pdf'])->name('text-quotes.pdf');
+        Route::get('account/tekst-offertes/{textQuote}/bewerken', [TextQuoteController::class, 'edit'])->name('text-quotes.edit');
+        Route::post('account/tekst-offertes/{textQuote}/voorbeeld-pdf', [TextQuoteController::class, 'preview'])->name('text-quotes.preview-edit');
+        Route::put('account/tekst-offertes/{textQuote}', [TextQuoteController::class, 'update'])->middleware('throttle:20,1,text-quote-send')->name('text-quotes.update');
     });
     Route::patch('account/units/{unit}/status', [ComposedUnitController::class, 'updateStatus'])->middleware(EnsureUserIsAdmin::class)->name('composed-units.status');
 });
