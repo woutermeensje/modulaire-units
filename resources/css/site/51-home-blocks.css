@@ -58,6 +58,22 @@
   margin-bottom: 0;
 }
 
+/* Blok met foto: de foto vult de bovenkant van de kaart, het blok is dan niet meer vierkant. */
+.mh-home-block--image {
+  aspect-ratio: auto;
+  overflow: hidden;
+}
+
+.mh-home-block__image {
+  display: block;
+  width: calc(100% + 56px);
+  max-width: none;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  margin: -28px -28px 22px;
+  object-fit: cover;
+}
+
 /* Knop altijd onderaan het blok, zodat de knoppen in een rij op één lijn staan. */
 .mh-home-blocks .mh-home-block__button {
   align-self: flex-start;
@@ -89,5 +105,10 @@
   .mh-home-block {
     aspect-ratio: auto;
     padding: 22px;
+  }
+
+  .mh-home-block__image {
+    width: calc(100% + 44px);
+    margin: -22px -22px 18px;
   }
 }

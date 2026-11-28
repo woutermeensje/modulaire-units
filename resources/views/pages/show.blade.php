@@ -42,7 +42,10 @@
                 @endif
                 <div class="mh-home-blocks__grid">
                     @foreach ($blocks['blocks'] as $block)
-                        <article class="mh-home-block">
+                        <article class="mh-home-block{{ $block['image'] ? ' mh-home-block--image' : '' }}">
+                            @if ($block['image'])
+                                <img class="mh-home-block__image" src="{{ $block['image']['src'] }}" alt="{{ $block['image']['alt'] }}" @if ($block['image']['width']) width="{{ $block['image']['width'] }}" height="{{ $block['image']['height'] }}" @endif loading="lazy" decoding="async">
+                            @endif
                             <h2 class="mh-home-block__title">{{ $block['heading'] }}</h2>
                             <div class="mh-home-block__body text-content">{!! $block['body'] !!}</div>
                             @if ($block['button'])

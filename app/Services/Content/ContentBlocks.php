@@ -9,7 +9,7 @@ use Dom\HTMLDocument;
 /**
  * Splits the text of a page (the home page) into an intro and separate blocks: every h2 starts a new block.
  * The text stays one editable field in the CMS; only the presentation changes. A paragraph in a block that holds
- * nothing but one link becomes that block's button.
+ * nothing but one link becomes that block's button, one that holds nothing but one image becomes the block's image.
  */
 class ContentBlocks
 {
@@ -18,7 +18,7 @@ class ContentBlocks
     /**
      * Null when the content has fewer than two h2 headings: then the page shows its content as before.
      *
-     * @return array{title: ?string, intro: string, blocks: list<array{heading: string, body: string, button: ?array{label: string, url: string}}>}|null
+     * @return array{title: ?string, intro: string, blocks: list<array{heading: string, body: string, button: ?array{label: string, url: string}, image: ?array{src: string, alt: string, width: ?int, height: ?int}}>}|null
      */
     public function build(Page $page): ?array
     {
@@ -48,7 +48,13 @@ class ContentBlocks
                 }
 
                 if ($tag === 'h2') {
-                    $blocks[] = ['heading' => $this->text($node), 'body' => '', 'button' => null];
+                    $blocks[] = ['heading' => $this->text($node), 'body' => '', 'button' => null, 'image' => null];
+
+                    continue;
+                }
+
+                if ($blocks !== [] && $tag === 'p' && $blocks[array_key_last($blocks)]['image'] === null && $image = $this->image($node)) {
+                    $blocks[array_key_last($blocks)]['image'] = $image;
 
                     continue;
                 }
@@ -101,6 +107,31 @@ class ContentBlocks
         }
 
         return ['label' => $label, 'url' => (string) $link->getAttribute('href')];
+    }
+
+    /**
+     * The image of a paragraph that contains only that image (no text), shown at the top of the block.
+     *
+     * @return array{src: string, alt: string, width: ?int, height: ?int}|null
+     */
+    private function image(Element $paragraph): ?array
+    {
+        $images = $paragraph->querySelectorAll('img[src]');
+
+        if ($images->length !== 1 || $this->text($paragraph) !== '') {
+            return null;
+        }
+
+        $image = $images->item(0);
+        $width = (int) $image->getAttribute('width');
+        $height = (int) $image->getAttribute('height');
+
+        return [
+            'src' => (string) $image->getAttribute('src'),
+            'alt' => trim((string) $image->getAttribute('alt')),
+            'width' => $width > 0 ? $width : null,
+            'height' => $height > 0 ? $height : null,
+        ];
     }
 
     private function text(Element $element): string

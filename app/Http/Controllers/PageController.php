@@ -21,6 +21,13 @@ use Illuminate\View\View;
 
 class PageController extends Controller
 {
+    /**
+     * Pages (path) whose text is shown as a card per h2 (App\Services\Content\ContentBlocks): the home page and /opties/.
+     *
+     * @var list<string>
+     */
+    private const BLOCK_PAGES = ['', 'opties'];
+
     public function __construct(private ShortcodeRenderer $shortcodes) {}
 
     public function home(Request $request): View|RedirectResponse
@@ -121,10 +128,8 @@ class PageController extends Controller
             // The home page has its h1 in the hero; on other pages the hero title is decoration and the page heading is shown when the content has none.
             'showTitle' => ! $page->isHome() && ($page->show_title || ! HeadingOutline::hasH1($content)),
             'seo' => Seo::for($page, $page->excerpt),
-            ...($page->source('path') === '' ? [
-                'composer' => $this->composer($request),
-                'blocks' => app(ContentBlocks::class)->build($page),
-            ] : []),
+            ...($page->source('path') === '' ? ['composer' => $this->composer($request)] : []),
+            ...(in_array($page->source('path'), self::BLOCK_PAGES, true) ? ['blocks' => app(ContentBlocks::class)->build($page)] : []),
         ]);
     }
 

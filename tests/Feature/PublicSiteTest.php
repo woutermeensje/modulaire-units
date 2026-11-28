@@ -53,6 +53,33 @@ class PublicSiteTest extends TestCase
         $this->assertSame(1, substr_count($response->getContent(), 'mh-home-block__button'));
     }
 
+    public function test_options_page_shows_a_block_per_h2(): void
+    {
+        Page::factory()->create(['title' => 'Opties', 'slug' => 'opties', 'template' => 'landing', 'content' => '<h1>Opties</h1><p>Intro</p>'
+            .'<h2>Huur</h2><p>Tekst</p><p><a href="/huren/">Units huren</a></p><h2>Koop</h2><p>Tekst</p><h2>Inkoop</h2><p>Tekst</p>']);
+
+        $response = $this->get('/opties/')->assertOk();
+
+        $response->assertSee('<h1 id="mh-home-blocks-title" class="mh-home-blocks__title">Opties</h1>', false)
+            ->assertSee('<a class="mh-btn mh-btn--outline mh-home-block__button" href="/huren/">Units huren</a>', false)
+            ->assertDontSee('entry-title', false);
+        $this->assertSame(3, substr_count($response->getContent(), '<article class="mh-home-block">'));
+        $this->assertSame(1, substr_count($response->getContent(), '<h1'));
+    }
+
+    public function test_a_paragraph_with_only_an_image_becomes_the_block_image(): void
+    {
+        Page::factory()->create(['title' => 'Home', 'slug' => '', 'content' => '<h2>Huren</h2><p><img src="/images/units/a.webp" alt="Unit" width="1600" height="1000"></p>'
+            .'<p>Tekst met <img src="/b.webp" alt=""> erin</p><h2>Kopen</h2><p>Geen foto hier</p>']);
+
+        $response = $this->get('/')->assertOk();
+
+        $response->assertSee('<article class="mh-home-block mh-home-block--image">', false)
+            ->assertSee('<img class="mh-home-block__image" src="/images/units/a.webp" alt="Unit"  width="1600" height="1000"  loading="lazy" decoding="async">', false)
+            ->assertSee('<img src="/b.webp" alt="">', false);
+        $this->assertSame(1, substr_count($response->getContent(), 'mh-home-block__image'));
+    }
+
     public function test_homepage_with_one_h2_keeps_its_plain_content(): void
     {
         Page::factory()->create(['title' => 'Home', 'slug' => '', 'content' => '<h2>Enige kop</h2><p>Gewone tekst</p>']);
