@@ -3,7 +3,7 @@
 
 @php
     /** @var \App\Models\Page $page */
-    /** @var array{section: string, heading: string, body: string, blocks: list<string>, image: ?string, counterpart: ?\App\Models\Page} $landing */
+    /** @var array{section: string, heading: string, body: string, blocks: list<string>, image: ?string, counterpart: ?\App\Models\Page, own_intro: bool} $landing */
     /** @var array{configuration: array<string, mixed>} $composer */
     $isSale = $landing['section'] === \App\Services\Content\OfferLanding::SALE_SECTION;
     // Verkopers bieden hun units aan vanuit hun account; vragen gaan via de contactpagina in plaats van het offerteformulier.
@@ -87,10 +87,12 @@
 
     <div class="mh-offer-overlap">
         <article class="mh-offer-intro">
-            {{-- Vaste introductie, bovenaan elke huur- en koopagina. --}}
-            <p class="mh-offer-intro__platform">{{ \App\Models\Setting::get('footer_about') }}</p>
+            {{-- Vaste introductie, bovenaan elke huur- en koopagina, behalve op pagina's met een eigen intro (OfferLanding::OWN_INTRO_PATHS). --}}
+            @unless ($landing['own_intro'])
+                <p class="mh-offer-intro__platform">{{ \App\Models\Setting::get('footer_about') }}</p>
 
-            <h2 class="mh-offer-intro__heading">{{ $landing['heading'] }}</h2>
+                <h2 class="mh-offer-intro__heading">{{ $landing['heading'] }}</h2>
+            @endunless
 
             <div class="mh-offer-intro__body text-content">
                 {!! $landing['body'] !!}

@@ -203,6 +203,25 @@ class PublicSiteTest extends TestCase
             ->assertDontSee('mh-units-catalog', false);
     }
 
+    public function test_rent_overview_opens_with_its_own_intro_without_platform_line_and_heading(): void
+    {
+        Setting::put('footer_about', 'Wij leveren modulaire huisvesting in heel Nederland.');
+        $rent = Page::factory()->create(['slug' => 'huren', 'title' => 'Huren', 'content' => '<h2>Modulaire units huren</h2><p>Wat leuk dat je een kijkje neemt.</p>']);
+        Page::factory()->create(['slug' => 'kantines', 'parent_id' => $rent->id, 'title' => 'Kantines huren', 'content' => '<h2>Kantines huren</h2><p>Een kantine voor je personeel.</p>']);
+
+        $this->get('/huren/')
+            ->assertOk()
+            ->assertSee('Wat leuk dat je een kijkje neemt.')
+            ->assertDontSee('mh-offer-intro__platform"', false)
+            ->assertDontSee('<h2 class="mh-offer-intro__heading">', false)
+            ->assertSee('Hoe nu verder?');
+
+        $this->get('/huren/kantines/')
+            ->assertOk()
+            ->assertSee('<p class="mh-offer-intro__platform">Wij leveren modulaire huisvesting in heel Nederland.</p>', false)
+            ->assertSee('<h2 class="mh-offer-intro__heading">Kantines huren</h2>', false);
+    }
+
     public function test_sell_page_uses_the_offer_layout_aimed_at_sellers(): void
     {
         Page::factory()->create(['slug' => 'kopen', 'title' => 'Kopen']);

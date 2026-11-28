@@ -25,6 +25,13 @@ class OfferLanding
      */
     public const SALE_SECTION = 'verkopen';
 
+    /**
+     * Pages whose text opens with its own introduction: they skip the fixed platform line and the heading above the text.
+     *
+     * @var list<string>
+     */
+    public const OWN_INTRO_PATHS = ['huren'];
+
     public function __construct(private ShortcodeRenderer $shortcodes) {}
 
     public static function appliesTo(Page $page): bool
@@ -43,7 +50,7 @@ class OfferLanding
     }
 
     /**
-     * @return array{section: string, heading: string, body: string, blocks: list<string>, image: ?string, counterpart: ?Page}
+     * @return array{section: string, heading: string, body: string, blocks: list<string>, image: ?string, counterpart: ?Page, own_intro: bool}
      */
     public function build(Page $page): array
     {
@@ -58,6 +65,7 @@ class OfferLanding
             'counterpart' => $section === self::SALE_SECTION ? null : Page::query()->published()
                 ->where('path', $isOverview ? $otherSection : $otherSection.'/'.$page->source('slug'))
                 ->first(),
+            'own_intro' => in_array($page->source('path'), self::OWN_INTRO_PATHS, true),
         ];
     }
 
