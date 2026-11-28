@@ -90,7 +90,7 @@
   margin: 0;
   color: var(--color-text, #333);
   font-family:var(--font-text);
-  font-size: var(--text-3xl);
+  font-size: 1.375rem; /* 22px */
   font-weight: 700;
   line-height: 1.12;
   letter-spacing: 0;
@@ -175,9 +175,5 @@
 
   .mh-team-card__body {
     padding: 20px;
-  }
-
-  .mh-team-card__name {
-    font-size: var(--text-2xl);
   }
 }
