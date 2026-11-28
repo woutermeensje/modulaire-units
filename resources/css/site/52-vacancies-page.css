@@ -1,0 +1,74 @@
+/* ==========================================================================
+   Vacaturepagina (/vacatures/): alle blokken 1200px breed, zonder logo,
+   titels en teksten in #333.
+   ========================================================================== */
+
+body.page-vacatures .elementor .elementor-section-boxed > .elementor-container {
+    max-width: 1200px;
+}
+
+body.page-vacatures .elementor .elementor-top-column > .elementor-element-populated {
+    padding: 0;
+}
+
+body.page-vacatures .elementor .elementor-inner-column > .elementor-element-populated {
+    margin: 0;
+    --e-column-margin-right: 0;
+    --e-column-margin-left: 0;
+}
+
+body.page-vacatures .filter-header {
+    max-width: 1200px;
+    padding: 0 0 18px;
+}
+
+body.page-vacatures div.job_listings ul.job_listings {
+    max-width: 1200px;
+}
+
+body.page-vacatures ul.job_listings li.job_listing a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 24px;
+    min-height: 100px;
+    padding: 1em 1.5em;
+    box-sizing: border-box;
+}
+
+body.page-vacatures ul.job_listings li.job_listing a > * {
+    width: auto;
+    padding: 0;
+}
+
+body.page-vacatures ul.job_listings li.job_listing a .meta:empty {
+    display: none;
+}
+
+body.page-vacatures ul.job_listings li.job_listing a div.position h3 {
+    font-size: 20px;
+    font-weight: 600;
+}
+
+body.page-vacatures ul.job_listings li.job_listing a div.position {
+    padding-left: 0;
+}
+
+body.page-vacatures .page-content,
+body.page-vacatures .page-content h2,
+body.page-vacatures .page-content h3,
+body.page-vacatures .page-content p,
+body.page-vacatures .filter-header h2,
+body.page-vacatures .filter-header p,
+body.page-vacatures ul.job_listings li.job_listing a,
+body.page-vacatures ul.job_listings li.job_listing a div.position .company,
+body.page-vacatures ul.job_listings li.job_listing a .meta,
+body.page-vacatures ul.job_listings li.job_listing a .meta .job-type {
+    color: #333;
+}
+
+@media (max-width: 1240px) {
+    body.page-vacatures .elementor .elementor-top-section > .elementor-container {
+        padding-inline: 20px;
+    }
+}

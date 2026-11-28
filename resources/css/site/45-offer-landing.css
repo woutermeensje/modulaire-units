@@ -192,6 +192,14 @@
   margin: 0;
 }
 
+.mh-offer-intro__body img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 1.25rem 0 0.25rem;
+  border-radius: 5px;
+}
+
 
 /* ── Zijbalk "Mogelijkheden" ── */
 .mh-offer-request {

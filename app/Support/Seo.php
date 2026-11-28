@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Media;
 use App\Models\Post;
 use App\Models\Setting;
 use Closure;
@@ -166,7 +167,8 @@ class Seo
             return null;
         }
 
-        $image = SiteUrl::media($this->image);
+        // A PNG or JPEG of at most 1024 pixels: every network shows it, and it loads faster than the original.
+        $image = SiteUrl::media(Media::variant($this->image, 'large'), preferWebp: false);
 
         return $image ? SiteUrl::absolute($image) : null;
     }

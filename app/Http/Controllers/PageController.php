@@ -87,6 +87,22 @@ class PageController extends Controller
             return app(UsedListingController::class)->index($page);
         }
 
+        if ($page->template === 'option') {
+            $article = app(OfferLanding::class)->article($page);
+            // The heading of the text column is the h1 of the page; the content keeps only h2 and lower, aligned left.
+            $article['body'] = (string) preg_replace(
+                ['/\s+style="\s*text-align:[^"]*"/i', '/<p>(?:\s|&nbsp;|\x{A0})*<\/p>/iu'],
+                '',
+                HeadingOutline::normalize($article['body'], hasPageHeading: true),
+            );
+
+            return view('pages.option', [
+                'page' => $page,
+                'article' => $article,
+                'seo' => Seo::for($page, $page->excerpt ?: $article['body']),
+            ]);
+        }
+
         if ($page->template === 'service') {
             return view('pages.service', [
                 'page' => $page,

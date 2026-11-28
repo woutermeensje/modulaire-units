@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Media;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -46,9 +47,10 @@ class SiteUrl
     }
 
     /**
-     * Resolve a stored media path (relative to the public disk) to a public URL.
+     * Resolve a stored media path (relative to the public disk) to a public URL. A generated WebP version is used
+     * instead of a PNG or JPEG unless $preferWebp is false.
      */
-    public static function media(?string $path): ?string
+    public static function media(?string $path, bool $preferWebp = true): ?string
     {
         if ($path === null || $path === '') {
             return null;
@@ -60,6 +62,10 @@ class SiteUrl
 
         if (Str::startsWith($path, ['http://', 'https://', '/'])) {
             return $path;
+        }
+
+        if ($preferWebp) {
+            $path = Media::webpFor($path) ?? $path;
         }
 
         if (config('filesystems.disks.public.driver') !== 'local') {
@@ -74,7 +80,17 @@ class SiteUrl
      */
     public static function rewriteMediaUrls(string $markup): string
     {
-        if (config('filesystems.disks.public.driver') === 'local' || ! str_contains($markup, '/storage/media/')) {
+        if (! str_contains($markup, '/storage/media/')) {
+            return $markup;
+        }
+
+        $markup = (string) preg_replace_callback(
+            '~(?<![a-zA-Z0-9:/._-])/storage/(media/[^"\'\s(),?#]+?\.(?:png|jpe?g))(?=["\'\s(),?#]|$)~i',
+            fn (array $match): string => '/storage/'.(Media::webpFor($match[1]) ?? $match[1]),
+            $markup,
+        );
+
+        if (config('filesystems.disks.public.driver') === 'local') {
             return $markup;
         }
 

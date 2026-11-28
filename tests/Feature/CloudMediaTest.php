@@ -59,14 +59,16 @@ class CloudMediaTest extends TestCase
 
     public function test_image_variants_can_be_generated_on_storage_without_local_file_paths(): void
     {
-        $file = UploadedFile::fake()->image('foto.jpg', 1600, 1000);
+        $file = UploadedFile::fake()->image('foto.jpg', 2000, 1250);
         $media = Media::factory()->create(['path' => 'media/foto.jpg']);
-        $variants = [];
+        $stored = ['media/foto.jpg' => file_get_contents($file->getPathname())];
         $disk = Mockery::mock(FilesystemAdapter::class);
-        $disk->shouldReceive('get')->once()->with('media/foto.jpg')->andReturn(file_get_contents($file->getPathname()));
+        $disk->shouldReceive('get')->andReturnUsing(function (string $path) use (&$stored): ?string {
+            return $stored[$path] ?? null;
+        });
         $disk->shouldNotReceive('path');
-        $disk->shouldReceive('put')->times(4)->andReturnUsing(function (string $path, string $contents) use (&$variants): bool {
-            $variants[$path] = getimagesizefromstring($contents);
+        $disk->shouldReceive('put')->times(9)->andReturnUsing(function (string $path, string $contents) use (&$stored): bool {
+            $stored[$path] = $contents;
 
             return true;
         });
@@ -75,9 +77,57 @@ class CloudMediaTest extends TestCase
         app(MediaUploader::class)->generateSizes($media);
 
         $sizes = $media->fresh()->sizes;
-        $this->assertCount(4, $sizes);
-        $this->assertSame([300, 188], array_slice($variants[$sizes['medium']], 0, 2));
-        $this->assertSame([150, 150], array_slice($variants[$sizes['thumbnail']], 0, 2));
+        $this->assertCount(9, $sizes);
+        $this->assertSame([300, 188], array_slice(getimagesizefromstring($stored[$sizes['medium']]), 0, 2));
+        $this->assertSame([150, 150], array_slice(getimagesizefromstring($stored[$sizes['thumbnail']]), 0, 2));
+        $this->assertSame('media/foto.jpg.webp', $sizes['webp']);
+        $this->assertSame([MediaUploader::WEBP_MAX_WIDTH, 1200, IMAGETYPE_WEBP], array_slice(getimagesizefromstring($stored[$sizes['webp']]), 0, 3));
+        $this->assertSame($sizes['large'].'.webp', $sizes['large_webp']);
+        $this->assertSame(IMAGETYPE_WEBP, getimagesizefromstring($stored[$sizes['large_webp']])[2]);
+    }
+
+    public function test_pages_use_the_webp_version_of_media_and_keep_png_for_share_images(): void
+    {
+        Media::factory()->create([
+            'path' => 'media/hero.png',
+            'mime_type' => 'image/png',
+            'sizes' => ['large' => 'media/hero-1024x683.png', 'large_webp' => 'media/hero-1024x683.png.webp', 'webp' => 'media/hero.png.webp'],
+        ]);
+        Page::factory()->create([
+            'slug' => '',
+            'template' => 'landing',
+            'hero' => ['image' => 'media/hero.png', 'title' => 'Lokale homepage'],
+            'og_image' => 'media/hero.png',
+            'content' => '<img src="/storage/media/hero-1024x683.png" alt=""><img src="/storage/media/zonder-webp.png" alt="">',
+        ]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee("url('/storage/media/hero.png.webp')", false)
+            ->assertSee('src="/storage/media/hero-1024x683.png.webp"', false)
+            ->assertSee('src="/storage/media/zonder-webp.png"', false)
+            ->assertSee('<meta property="og:image" content="'.SiteUrl::absolute('/storage/media/hero-1024x683.png').'">', false);
+
+        $this->assertSame('/storage/media/hero.png', SiteUrl::media('media/hero.png', preferWebp: false));
+    }
+
+    public function test_webp_command_converts_existing_uploads_once(): void
+    {
+        $disk = Storage::fake('public');
+        $original = UploadedFile::fake()->image('foto.png', 800, 600);
+        $variant = UploadedFile::fake()->image('foto-300x225.png', 300, 225);
+        $disk->put('media/foto.png', file_get_contents($original->getPathname()));
+        $disk->put('media/foto-300x225.png', file_get_contents($variant->getPathname()));
+        $media = Media::factory()->create(['path' => 'media/foto.png', 'mime_type' => 'image/png', 'sizes' => ['medium' => 'media/foto-300x225.png']]);
+        Media::factory()->create(['path' => 'media/logo.svg', 'mime_type' => 'image/svg+xml']);
+
+        $this->artisan('media:webp')->expectsOutputToContain('1 afbeeldingen omgezet')->assertSuccessful();
+
+        $disk->assertExists(['media/foto.png.webp', 'media/foto-300x225.png.webp', 'media/foto.png']);
+        $this->assertSame('media/foto-300x225.png.webp', $media->fresh()->sizes['medium_webp']);
+        $this->assertSame('media/foto.png.webp', Media::webpFor('media/foto.png'));
+
+        $this->artisan('media:webp')->expectsOutputToContain('0 afbeeldingen omgezet')->assertSuccessful();
     }
 
     public function test_upload_transfers_local_files_and_can_resume_without_overwriting_existing_files(): void

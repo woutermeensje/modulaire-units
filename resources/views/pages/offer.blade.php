@@ -30,6 +30,33 @@
         (bool) $email => __(':request of stuur een e-mail naar :email.', ['request' => $requestLink, 'email' => $emailLink]),
         default => $requestLink.'.',
     };
+    $transportOption = [
+        'url' => url('transport-plaatsing').'/',
+        'meta' => __('Service'),
+        'title' => __('Transport & plaatsing'),
+        'text' => match (true) {
+            $isSale => __('Ervaring met transport en demontage van modulaire units.'),
+            $isRental => __('Wij leveren, plaatsen en halen de units weer op na afloop van de huurperiode.'),
+            default => __('Wij leveren de units en plaatsen ze direct op jouw locatie.'),
+        },
+    ];
+    $sidebarOptions = $isSale
+        ? [
+            ['url' => $offerUnitsUrl, 'meta' => __('Gratis'), 'title' => __('Units aanbieden'), 'text' => __('Plaats je units gratis vanuit je account. Na een korte controle verschijnt je advertentie op de pagina Gebruikt.'), 'highlight' => true],
+            ['url' => $usedUrl, 'meta' => __('Aanbod'), 'title' => __('Gebruikt aanbod'), 'text' => __('Bekijk welke gebruikte units nu worden aangeboden.')],
+            $transportOption,
+        ]
+        : array_values(array_filter([
+            $landing['counterpart'] ? [
+                'url' => $landing['counterpart']->url(),
+                'meta' => $isRental ? __('Kopen') : __('Huren'),
+                'title' => $landing['counterpart']->title,
+                'text' => $isRental ? __('Liever zelf eigenaar? Bekijk de mogelijkheden om te kopen.') : __('Liever flexibel en zonder investering? Bekijk de mogelijkheden om te huren.'),
+            ] : null,
+            $transportOption,
+            ['url' => url('inrichting').'/', 'meta' => __('Maatwerk'), 'title' => __('Inrichting'), 'text' => __('Units volledig ingericht en afgestemd op jouw project of organisatie.')],
+            ['url' => $requestUrl, 'meta' => __('Gratis'), 'title' => __('Advies op maat'), 'text' => __('Een adviseur denkt met je mee en stuurt een vrijblijvende offerte.'), 'highlight' => true],
+        ]));
 @endphp
 
 @section('body_class', 'page page-id-'.$page->id.' page-'.$page->source('slug').' mh-offer-page')
@@ -80,80 +107,12 @@
             </p>
         </article>
 
-        <aside class="mh-offer-request" aria-label="{{ __('Mogelijkheden') }}">
-            <h2>{{ __('Mogelijkheden') }}</h2>
-
-            <ul class="mh-offer-contact">
-                @if ($phone)
-                    <li>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                        <a href="tel:{{ preg_replace('/[^0-9+]/', '', $phone) }}">{{ $phone }}</a>
-                    </li>
-                @endif
-                @if ($email)
-                    <li>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
-                        <a href="mailto:{{ $email }}">{{ $email }}</a>
-                    </li>
-                @endif
-            </ul>
-
-            <div class="mh-offer-options">
-                @if ($isSale)
-                    <a class="mh-offer-option mh-offer-option--highlight" href="{{ $offerUnitsUrl }}">
-                        <span class="mh-offer-option__meta">{{ __('Gratis') }}</span>
-                        <strong>{{ __('Units aanbieden') }}</strong>
-                        <span>{{ __('Plaats je units gratis vanuit je account. Na een korte controle verschijnt je advertentie op de pagina Gebruikt.') }}</span>
-                    </a>
-
-                    <a class="mh-offer-option" href="{{ $usedUrl }}">
-                        <span class="mh-offer-option__meta">{{ __('Aanbod') }}</span>
-                        <strong>{{ __('Gebruikt aanbod') }}</strong>
-                        <span>{{ __('Bekijk welke gebruikte units nu worden aangeboden.') }}</span>
-                    </a>
-
-                    <a class="mh-offer-option" href="{{ url('transport-plaatsing') }}/">
-                        <span class="mh-offer-option__meta">{{ __('Service') }}</span>
-                        <strong>{{ __('Transport & plaatsing') }}</strong>
-                        <span>{{ __('Ervaring met transport en demontage van modulaire units.') }}</span>
-                    </a>
-                @else
-                @if ($landing['counterpart'])
-                    <a class="mh-offer-option" href="{{ $landing['counterpart']->url() }}">
-                        <span class="mh-offer-option__meta">{{ $isRental ? __('Kopen') : __('Huren') }}</span>
-                        <strong>{{ $landing['counterpart']->title }}</strong>
-                        <span>{{ $isRental ? __('Liever zelf eigenaar? Bekijk de mogelijkheden om te kopen.') : __('Liever flexibel en zonder investering? Bekijk de mogelijkheden om te huren.') }}</span>
-                    </a>
-                @endif
-
-                <a class="mh-offer-option" href="{{ url('transport-plaatsing') }}/">
-                    <span class="mh-offer-option__meta">{{ __('Service') }}</span>
-                    <strong>{{ __('Transport & plaatsing') }}</strong>
-                    <span>{{ $isRental ? __('Wij leveren, plaatsen en halen de units weer op na afloop van de huurperiode.') : __('Wij leveren de units en plaatsen ze direct op jouw locatie.') }}</span>
-                </a>
-
-                <a class="mh-offer-option" href="{{ url('inrichting') }}/">
-                    <span class="mh-offer-option__meta">{{ __('Maatwerk') }}</span>
-                    <strong>{{ __('Inrichting') }}</strong>
-                    <span>{{ __('Units volledig ingericht en afgestemd op jouw project of organisatie.') }}</span>
-                </a>
-
-                <a class="mh-offer-option mh-offer-option--highlight" href="{{ $requestUrl }}">
-                    <span class="mh-offer-option__meta">{{ __('Gratis') }}</span>
-                    <strong>{{ __('Advies op maat') }}</strong>
-                    <span>{{ __('Een adviseur denkt met je mee en stuurt een vrijblijvende offerte.') }}</span>
-                </a>
-                @endif
-            </div>
-
-            <div class="mh-offer-request__actions">
-                @if ($isSale)
-                    <a class="mh-offer-btn mh-offer-btn--primary" href="{{ $offerUnitsUrl }}">{{ __('Units aanbieden') }}</a>
-                @else
-                    <a class="mh-offer-btn mh-offer-btn--primary" href="{{ $requestUrl }}">{{ __('Informatie aanvragen') }}</a>
-                @endif
-            </div>
-        </aside>
+        @include('partials.offer-sidebar', [
+            'options' => $sidebarOptions,
+            'button' => $isSale
+                ? ['url' => $offerUnitsUrl, 'label' => __('Units aanbieden')]
+                : ['url' => $requestUrl, 'label' => __('Informatie aanvragen')],
+        ])
     </div>
 
     @foreach ($landing['blocks'] as $block)

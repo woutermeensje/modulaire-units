@@ -285,6 +285,34 @@ class PublicSiteTest extends TestCase
             ->assertSee('Vragen over transport &amp; plaatsing?', false);
     }
 
+    public function test_option_template_renders_hero_and_text_with_the_offer_sidebar(): void
+    {
+        Page::factory()->create([
+            'slug' => 'inrichting',
+            'title' => 'Inrichting',
+            'template' => 'option',
+            'hero' => ['title' => 'Units voor elk project', 'image' => 'media/inrichting.png'],
+            'content' => '<div class="elementor">'
+                .'<div class="elementor-widget elementor-widget-text-editor"><h1 style="text-align: center;">Jouw unit laten inrichten?&nbsp;</h1><p style="text-align: center;">Wij richten units in.</p></div>'
+                .'<div class="elementor-widget elementor-widget-text-editor"><h1>Inrichting van units</h1><p>&nbsp;</p><p>Meubilair en verlichting.</p></div>'
+                .'<div class="elementor-widget elementor-widget-button"><a class="elementor-button" href="/offerte-aanvragen/">Offerte aanvragen</a></div>'
+                .'</div>',
+        ]);
+
+        $this->get('/inrichting/')
+            ->assertOk()
+            ->assertSee('<p class="mh-home-hero__title">Units voor elk project</p>', false)
+            ->assertSee('<h1 id="mh-option-title" class="mh-offer-intro__heading">Jouw unit laten inrichten?</h1>', false)
+            ->assertSee('<p>Wij richten units in.</p>', false)
+            ->assertSee('<h2>Inrichting van units</h2>', false)
+            ->assertDontSee('text-align', false)
+            ->assertDontSee('<p>&nbsp;</p>', false)
+            ->assertDontSee('elementor-button', false)
+            ->assertSee('Mogelijkheden')
+            ->assertSee('Modulaire units huren')
+            ->assertSee('Hoe nu verder?');
+    }
+
     public function test_modulaire_units_page_lists_the_first_created_unit_first(): void
     {
         Page::factory()->create(['slug' => 'modulaire-units', 'title' => 'Modulaire units', 'content' => '']);

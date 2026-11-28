@@ -33,7 +33,7 @@
                     @endif
                     <a href="{{ $hero['url'] }}" class="mh-blog__hero {{ $index === 0 ? 'mh-blog__hero--main' : 'mh-blog__hero--side' }}" aria-label="{{ $hero['title'] }}">
                         @if ($hero['image'])
-                            <img @if ($index === 0) fetchpriority="high" @else loading="lazy" @endif class="mh-blog__hero-img" src="{{ \App\Support\SiteUrl::media($hero['image']) }}" alt="{{ $hero['image_alt'] ?: $hero['title'] }}">
+                            <img @if ($index === 0) fetchpriority="high" @else loading="lazy" @endif class="mh-blog__hero-img" src="{{ \App\Support\SiteUrl::media(\App\Models\Media::variant($hero['image'], $index === 0 ? 'large' : 'medium_large')) }}" alt="{{ $hero['image_alt'] ?: $hero['title'] }}">
                         @else
                             <div class="mh-blog__hero-placeholder">{!! $placeholder !!}</div>
                         @endif
@@ -68,7 +68,7 @@
                             <a href="{{ $row['url'] }}" class="mh-blog__row">
                                 <div class="mh-blog__row-img-wrap">
                                     @if ($row['image'])
-                                        <img class="mh-blog__row-img" src="{{ \App\Support\SiteUrl::media($row['image']) }}" alt="{{ $row['image_alt'] ?: $row['title'] }}" loading="lazy">
+                                        <img class="mh-blog__row-img" src="{{ \App\Support\SiteUrl::media(\App\Models\Media::variant($row['image'], 'medium_large')) }}" alt="{{ $row['image_alt'] ?: $row['title'] }}" loading="lazy">
                                     @else
                                         <div class="mh-blog__row-placeholder">{!! $placeholder !!}</div>
                                     @endif

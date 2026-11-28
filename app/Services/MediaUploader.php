@@ -22,6 +22,11 @@ class MediaUploader
         'large' => [1024, 1024, false],
     ];
 
+    /** Widest WebP version of an original; hero images are shown at most this wide. */
+    public const WEBP_MAX_WIDTH = 1920;
+
+    public const WEBP_QUALITY = 78;
+
     public function store(UploadedFile $file, ?string $alt = null): string
     {
         $directory = 'media/'.now()->format('Y/m');
@@ -88,6 +93,67 @@ class MediaUploader
         imagedestroy($source);
 
         $media->update(['width' => $width, 'height' => $height, 'sizes' => $sizes]);
+
+        $this->generateWebp($media);
+    }
+
+    /**
+     * Add a WebP version next to the original (as size "webp", at most WEBP_MAX_WIDTH wide) and next to every
+     * PNG or JPEG size variant (as "{size}_webp"). Templates swap to these via Media::webpFor(); the original
+     * files stay, because stored content may link to them.
+     */
+    public function generateWebp(Media $media): void
+    {
+        if (! function_exists('imagewebp') || ! in_array($media->mime_type, ['image/png', 'image/jpeg'], true)) {
+            return;
+        }
+
+        $disk = Storage::disk('public');
+        $sizes = $media->sizes ?? [];
+        $sources = ['webp' => $media->path];
+
+        foreach ($sizes as $name => $variantPath) {
+            if (! str_ends_with($name, 'webp') && preg_match('/\.(png|jpe?g)$/i', $variantPath)) {
+                $sources[$name.'_webp'] = $variantPath;
+            }
+        }
+
+        foreach ($sources as $name => $sourcePath) {
+            $contents = $disk->get($sourcePath);
+            $image = $contents === null ? false : @imagecreatefromstring($contents);
+            unset($contents);
+
+            if ($image === false) {
+                continue;
+            }
+
+            if ($name === 'webp' && imagesx($image) > self::WEBP_MAX_WIDTH) {
+                $resized = imagescale($image, self::WEBP_MAX_WIDTH, -1, IMG_BICUBIC);
+                imagedestroy($image);
+
+                if ($resized === false) {
+                    continue;
+                }
+
+                $image = $resized;
+            }
+
+            imagepalettetotruecolor($image);
+            imagealphablending($image, false);
+            imagesavealpha($image, true);
+
+            // "foto.png" becomes "foto.png.webp", so a "foto.jpg" in the same folder can't get the same WebP file.
+            $webpPath = $sourcePath.'.webp';
+
+            if (! $disk->put($webpPath, $this->encode($image, IMAGETYPE_WEBP))) {
+                throw new RuntimeException("WebP-versie opslaan mislukt: {$webpPath}");
+            }
+
+            imagedestroy($image);
+            $sizes[$name] = $webpPath;
+        }
+
+        $media->update(['sizes' => $sizes]);
     }
 
     /**
@@ -115,7 +181,7 @@ class MediaUploader
         try {
             $saved = match ($type) {
                 IMAGETYPE_PNG => imagepng($image, null, 8),
-                IMAGETYPE_WEBP => imagewebp($image, null, 82),
+                IMAGETYPE_WEBP => imagewebp($image, null, self::WEBP_QUALITY),
                 IMAGETYPE_GIF => imagegif($image),
                 default => imagejpeg($image, null, 82),
             };

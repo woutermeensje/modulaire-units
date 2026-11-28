@@ -10,20 +10,12 @@
             @foreach ($vacancies as $vacancy)
                 <li class="job_listing">
                     <a href="{{ $vacancy->url() }}">
-                        @if ($vacancy->featured_image)
-                            <img class="company_logo" src="{{ \App\Support\SiteUrl::media(\App\Models\Media::variant($vacancy->featured_image, 'thumbnail')) }}" alt="{{ $vacancy->title }}" loading="lazy">
-                        @endif
                         <div class="position">
                             <h3>{{ $vacancy->title }}</h3>
-                            <div class="company"><strong>{{ \App\Models\Setting::get('site_name') }}</strong></div>
                         </div>
-                        <div class="location">{{ $vacancy->location }}</div>
                         <ul class="meta">
                             @if ($vacancy->employment_type)
                                 <li class="job-type">{{ $vacancy->employment_type }}</li>
-                            @endif
-                            @if ($vacancy->published_at)
-                                <li class="date"><time datetime="{{ $vacancy->published_at->toDateString() }}">{{ $vacancy->published_at->translatedFormat('j F Y') }}</time></li>
                             @endif
                         </ul>
                     </a>

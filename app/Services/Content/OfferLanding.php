@@ -47,31 +47,44 @@ class OfferLanding
      */
     public function build(Page $page): array
     {
-        [$body, $shortcodes] = $this->extract((string) $page->content);
-
-        $heading = $page->title;
-
-        if (preg_match('/^\s*<(h[12])[^>]*>(.*?)<\/\1>/is', $body, $match)) {
-            $heading = trim(html_entity_decode(strip_tags($match[2])));
-            $body = substr($body, strlen($match[0]));
-        }
-
         $section = (string) static::section($page);
         $isOverview = $page->source('path') === $section;
         $otherSection = $section === 'huren' ? 'kopen' : 'huren';
 
         return [
             'section' => $section,
+            ...$this->article($page),
+            'image' => $this->heroImage($page),
+            'counterpart' => $section === self::SALE_SECTION ? null : Page::query()->published()
+                ->where('path', $isOverview ? $otherSection : $otherSection.'/'.$page->source('slug'))
+                ->first(),
+        ];
+    }
+
+    /**
+     * The text column of the layout: the first heading of the content, the rest of the text, and the standalone
+     * shortcodes (such as a form) that are shown below it. Also used by option pages (template "option").
+     *
+     * @return array{heading: string, body: string, blocks: list<string>}
+     */
+    public function article(Page $page): array
+    {
+        [$body, $shortcodes] = $this->extract((string) $page->content);
+
+        $heading = $page->title;
+
+        if (preg_match('/^\s*<(h[12])[^>]*>(.*?)<\/\1>/is', $body, $match)) {
+            $heading = trim(html_entity_decode(strip_tags($match[2])), " \t\n\r\0\x0B\u{A0}");
+            $body = substr($body, strlen($match[0]));
+        }
+
+        return [
             'heading' => $heading,
             'body' => $this->shortcodes->render(trim($body), $page),
             'blocks' => array_values(array_filter(array_map(
                 fn (string $shortcode): string => trim($this->shortcodes->render($shortcode, $page)),
                 $shortcodes,
             ))),
-            'image' => $this->heroImage($page),
-            'counterpart' => $section === self::SALE_SECTION ? null : Page::query()->published()
-                ->where('path', $isOverview ? $otherSection : $otherSection.'/'.$page->source('slug'))
-                ->first(),
         ];
     }
 

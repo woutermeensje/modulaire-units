@@ -33,6 +33,7 @@ class Page extends Model
         'default' => 'Standaard',
         'landing' => 'Landingspagina (met hero)',
         'service' => 'Dienstpagina (hero met foto, afwisselende blokken)',
+        'option' => 'Optiepagina (hero, tekst met zijbalk "Mogelijkheden")',
     ];
 
     /**
