@@ -30,7 +30,7 @@ class OfferLanding
      *
      * @var list<string>
      */
-    public const OWN_INTRO_PATHS = ['huren'];
+    public const OWN_INTRO_PATHS = ['huren', 'huren/kantines'];
 
     public function __construct(private ShortcodeRenderer $shortcodes) {}
 

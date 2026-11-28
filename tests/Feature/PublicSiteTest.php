@@ -207,7 +207,7 @@ class PublicSiteTest extends TestCase
     {
         Setting::put('footer_about', 'Wij leveren modulaire huisvesting in heel Nederland.');
         $rent = Page::factory()->create(['slug' => 'huren', 'title' => 'Huren', 'content' => '<h2>Modulaire units huren</h2><p>Wat leuk dat je een kijkje neemt.</p>']);
-        Page::factory()->create(['slug' => 'kantines', 'parent_id' => $rent->id, 'title' => 'Kantines huren', 'content' => '<h2>Kantines huren</h2><p>Een kantine voor je personeel.</p>']);
+        Page::factory()->create(['slug' => 'bouwunits', 'parent_id' => $rent->id, 'title' => 'Bouwunits huren', 'content' => '<h2>Bouwunits huren</h2><p>Een unit voor de bouwplaats.</p>']);
 
         $this->get('/huren/')
             ->assertOk()
@@ -216,10 +216,10 @@ class PublicSiteTest extends TestCase
             ->assertDontSee('<h2 class="mh-offer-intro__heading">', false)
             ->assertSee('Hoe nu verder?');
 
-        $this->get('/huren/kantines/')
+        $this->get('/huren/bouwunits/')
             ->assertOk()
             ->assertSee('<p class="mh-offer-intro__platform">Wij leveren modulaire huisvesting in heel Nederland.</p>', false)
-            ->assertSee('<h2 class="mh-offer-intro__heading">Kantines huren</h2>', false);
+            ->assertSee('<h2 class="mh-offer-intro__heading">Bouwunits huren</h2>', false);
     }
 
     public function test_sell_page_uses_the_offer_layout_aimed_at_sellers(): void
