@@ -6,6 +6,7 @@
     @include('partials.archive', [
         'items' => $posts,
         'archiveTitle' => $archiveTitle,
+        'showHeroes' => false,
         'card' => fn (\App\Models\Post $post): array => [
             'url' => $post->url(),
             'title' => $post->title,

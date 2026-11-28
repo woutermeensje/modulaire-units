@@ -3,6 +3,7 @@
  * form classes they rely on, all scoped to .unit-composer so the rest of the website is not affected.
  */
 @import './portal/unit-configurator.css';
+@import './site/99-links.css';
 
 .unit-composer {
   --color-primary: #0a6b8d;

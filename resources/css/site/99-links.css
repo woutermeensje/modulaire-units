@@ -1,0 +1,20 @@
+/**
+ * Vaste regel voor alle links op het platform (website, samensteller én inlogomgeving):
+ * - nooit onderstreept, ook niet bij hover, focus of print;
+ * - tekstlinks altijd font-weight 500.
+ * Knoppen (alles met "btn" of "button" in de klasse), aanbiedingskaarten en links in koppen
+ * houden hun eigen gewicht. Dit bestand wordt als laatste geladen en gebruikt !important,
+ * zodat oudere regels elders het niet kunnen overschrijven.
+ */
+a,
+a:hover,
+a:focus,
+a:active,
+a:visited,
+a * {
+  text-decoration: none !important;
+}
+
+a:not([class*="btn"]):not([class*="button"]):not(.mh-offer-option):not(:is(h1, h2, h3, h4, h5, h6) a) {
+  font-weight: 500 !important;
+}
