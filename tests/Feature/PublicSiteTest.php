@@ -312,6 +312,27 @@ class PublicSiteTest extends TestCase
             ->assertSee('Vragen over transport &amp; plaatsing?', false);
     }
 
+    public function test_contact_template_renders_contact_details_and_the_information_form(): void
+    {
+        Page::factory()->create([
+            'slug' => 'contact',
+            'title' => 'Contact',
+            'template' => 'contact',
+            'meta_description' => 'Neem contact op met ModulaireHuisvesting.nl.',
+            'content' => '<img src="/storage/media/oude-foto.jpg" alt="Foto"><p>Veeland 31</p>',
+        ]);
+
+        $this->get('/contact/')
+            ->assertOk()
+            ->assertSee('<h1 id="mh-contact-title">Contact</h1>', false)
+            ->assertSee('href="tel:0852392040"', false)
+            ->assertSee('mailto:informatie@modulairehuisvesting.nl', false)
+            ->assertSee('Veenland 31, 2291 NS, Wateringen')
+            ->assertSee('name="request_type"', false)
+            ->assertDontSee('oude-foto.jpg', false)
+            ->assertDontSee('Veeland 31');
+    }
+
     public function test_option_template_renders_hero_and_text_with_the_offer_sidebar(): void
     {
         Page::factory()->create([

@@ -110,6 +110,13 @@ class PageController extends Controller
             ]);
         }
 
+        if ($page->template === 'contact') {
+            return view('pages.contact', [
+                'page' => $page,
+                'seo' => Seo::for($page, $page->excerpt),
+            ]);
+        }
+
         if ($page->template === 'service') {
             return view('pages.service', [
                 'page' => $page,

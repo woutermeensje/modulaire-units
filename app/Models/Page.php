@@ -34,6 +34,7 @@ class Page extends Model
         'landing' => 'Landingspagina (met hero)',
         'service' => 'Dienstpagina (hero met foto, afwisselende blokken)',
         'option' => 'Optiepagina (hero, tekst met zijbalk "Mogelijkheden")',
+        'contact' => 'Contactpagina (contactgegevens links, formulier rechts)',
     ];
 
     /**
