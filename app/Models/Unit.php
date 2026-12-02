@@ -96,7 +96,7 @@ class Unit extends Model
 
     public function summary(int $words = 6): string
     {
-        $text = $this->excerpt ?: strip_tags((string) $this->content);
+        $text = $this->excerpt ?: strip_tags(preg_replace('#</(p|h[1-6]|li|div)>|<br\s*/?>#i', '$0 ', (string) $this->content));
 
         return Str::words(trim(preg_replace('/\s+/', ' ', html_entity_decode($text))), $words, '…');
     }

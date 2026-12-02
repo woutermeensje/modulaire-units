@@ -391,6 +391,24 @@ class PublicSiteTest extends TestCase
         $this->get('/modulaire-units/')->assertSeeInOrder(['Eerste unit', 'Tweede unit', 'Laatste unit']);
     }
 
+    public function test_modulaire_units_page_shows_a_short_excerpt_of_25_words(): void
+    {
+        Page::factory()->create(['slug' => 'modulaire-units', 'title' => 'Modulaire units', 'content' => '']);
+        $admin = User::factory()->admin()->create();
+        $words = collect(range(1, 40))->map(fn (int $number): string => 'woord'.$number);
+        Unit::factory()->create([
+            'user_id' => $admin->id,
+            'title' => 'Basis Unit',
+            'excerpt' => null,
+            'content' => '<p>'.$words->take(10)->implode(' ').'.</p><p>'.$words->slice(10)->implode(' ').'</p>',
+        ]);
+
+        $this->get('/modulaire-units/')
+            ->assertSee('woord10. woord11')
+            ->assertSee('woord25…')
+            ->assertDontSee('woord26');
+    }
+
     public function test_modulaire_units_page_shows_the_published_composed_units_instead_of_the_composer(): void
     {
         $rent = Page::factory()->create(['slug' => 'huren', 'title' => 'Huren']);

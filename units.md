@@ -4,6 +4,15 @@ Specificatie voor de offertetool in de adminomgeving (`/account/offerte-samenste
 
 **Bron:** een technische offerte van Moravia Containers voor een kantine van vijf gekoppelde modules (8 pagina's plus plattegrond, november 2026). Die offerte is in vertrouwen gedeeld. Daarom staan hier wel de categorieën en het detailniveau, maar **geen prijzen, offertenummer, klant of locatie** van dat project. De standaard 6x3-unit van Moravia staat apart in [moravia.md](moravia.md).
 
+## Welke units we leveren (volgens Wouter, 02-12-2026)
+
+| Merk | Maat | Nieuw of gebruikt | Inkoop |
+|---|---|---|---|
+| Moravia | ca. 3 × 6 m (6.058 × 2.990 mm) | Nieuw, en de standaardunit op de site | Rechtstreeks bij Moravia, zie [moravia.md](moravia.md) |
+| Containex | ca. 2,44 × 6 m | Alleen gebruikt | Via een partner |
+
+De basisunit op de site en in teksten is de Moravia-unit van ca. 3 × 6 m. Containex is voor nu bijzaak: de afwijkende maat hoeft niet in teksten of in de configurator.
+
 ## Afspraken vooraf
 
 1. **Voorbeeldwaarden zijn geen standaard.** Alle waarden onder "Voorbeeld" komen uit dat ene referentieproject. Gebruik ze nooit als default, seeddata of template. Echte waarden vul je per leverancier, unittype en project in. Uitzondering op verzoek van Wouter (18-11-2026): een nieuwe offerte begint met de technische specificatie van de standaardunit van Moravia uit [moravia.md](moravia.md) (`QuoteSpecification::STANDARD`), zonder prijzen en zonder de naam van de leverancier.

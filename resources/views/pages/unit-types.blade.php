@@ -55,8 +55,8 @@
                         @endif
                         <div class="mh-unit-tile__body">
                             <h3 class="mh-unit-tile__title"><a href="{{ $unit->url() }}">{{ $unit->title }}</a></h3>
-                            @if ($unit->summary(150) !== '')
-                                <p class="mh-unit-tile__text">{{ $unit->summary(150) }}</p>
+                            @if ($unit->summary(25) !== '')
+                                <p class="mh-unit-tile__text">{{ $unit->summary(25) }}</p>
                             @endif
                             <div class="mh-unit-tile__footer">
                                 @if ($unit->rentPrice() || $unit->buyPrice())
@@ -101,7 +101,7 @@
 
                 <p>Heb je een vraag over een specifiek type unit? Of wil je gewoon even met ons overleggen wat de mogelijkheden zijn voor jouw situatie? Neem dan contact op met het team van ModulaireHuisvesting.nl{!! $contactLinks !!}.</p>
 
-                <h2>Hoe gaat het? Onze werkwijze</h2>
+                <h2>Hoe werkt het? Onze werkwijze</h2>
 
                 <p>Het is dus mogelijk om je eigen unit samen te stellen en uit te zoeken. Wanneer jij een unit hebt samengesteld, krijg je van ons een offerte met alle informatie over de unit zelf: de specificaties, de prijzen, de voorwaarden, de levertermijn, de transportkosten en de kosten voor montage. Of je huurt of koopt, maakt natuurlijk ook verschil: afhankelijk daarvan kunnen de specificaties afwijken.</p>
             </div>
