@@ -5,6 +5,12 @@
     /** @var \App\Models\Page $page */
     /** @var array{content: string, units: \Illuminate\Database\Eloquent\Collection<int, \App\Models\Unit>} $overview */
     $requestUrl = url('offerte-aanvragen').'/';
+    $phone = \App\Models\Setting::get('phone');
+    $email = \App\Models\Setting::get('email');
+    $contactLinks = implode(' of', array_filter([
+        $email ? ' via <a href="mailto:'.e($email).'">'.e($email).'</a>' : null,
+        $phone ? ' bel ons op <a href="tel:'.e(preg_replace('/[^0-9+]/', '', $phone)).'">'.e($phone).'</a>' : null,
+    ]));
     $sidebarOptions = [
         ['url' => url('huren').'/', 'meta' => __('Huren'), 'title' => __('Modulaire units huren'), 'text' => __('Liever flexibel en zonder investering? Bekijk de mogelijkheden om te huren.')],
         ['url' => url('kopen').'/', 'meta' => __('Kopen'), 'title' => __('Modulaire units kopen'), 'text' => __('Liever zelf eigenaar? Bekijk de mogelijkheden om te kopen.')],
@@ -82,14 +88,22 @@
         </section>
     @endif
 
-    {{-- Tekstblok met zijbalk onderaan, zelfde opbouw als de huur- en kooppagina's (pages/offer.blade.php). --}}
+    {{-- Tekstblok met zijbalk onderaan, zelfde opbouw als de huur- en kooppagina's (pages/offer.blade.php). De tekst is alleen in het Nederlands, dus het blok staat niet op de Engelse site. --}}
+    @if (app()->getLocale() === \App\Support\Locale::SOURCE)
     <div class="mh-offer-overlap">
         <article class="mh-offer-intro">
-            <h2 class="mh-offer-intro__heading">{{ __('Modulaire Units') }}</h2>
+            <h2 class="mh-offer-intro__heading">Modulaire Units</h2>
 
             <div class="mh-offer-intro__body text-content">
-                {{-- TODO: tekst van Wouter. --}}
-                <p>Tekst volgt.</p>
+                <p>Wat leuk dat je een kijkje neemt op onze website naar de modulaire units van ModulaireHuisvesting.nl. Op dit overzicht vind je een aantal voorbeelden van standaard modulaire units die wij veel leveren voor de verkoop en verhuur.</p>
+
+                <p>Het is ook mogelijk om verschillende soorten units te combineren, om bijvoorbeeld kantines, kleedkamers, noodgebouwen of andere voorzieningen voor tijdelijke huisvesting te bouwen. We hebben hiervoor een speciale <a href="{{ url('unit-samensteller') }}/">modulaire unit configurator</a> gebouwd waarmee jij je eigen units kunt samenstellen. Zo kun je units samenstellen door ze te stapelen, aan elkaar te schakelen of door specifieke eisen toe te voegen, zoals airco's, verwarmingen, ramen, deuren, trappen, opstapjes en natuurlijk de kleur van de unit zelf.</p>
+
+                <p>Heb je een vraag over een specifiek type unit? Of wil je gewoon even met ons overleggen wat de mogelijkheden zijn voor jouw situatie? Neem dan contact op met het team van ModulaireHuisvesting.nl{!! $contactLinks !!}.</p>
+
+                <h2>Hoe gaat het? Onze werkwijze</h2>
+
+                <p>Het is dus mogelijk om je eigen unit samen te stellen en uit te zoeken. Wanneer jij een unit hebt samengesteld, krijg je van ons een offerte met alle informatie over de unit zelf: de specificaties, de prijzen, de voorwaarden, de levertermijn, de transportkosten en de kosten voor montage. Of je huurt of koopt, maakt natuurlijk ook verschil: afhankelijk daarvan kunnen de specificaties afwijken.</p>
             </div>
         </article>
 
@@ -98,5 +112,6 @@
             'button' => ['url' => $requestUrl, 'label' => __('Informatie aanvragen')],
         ])
     </div>
+    @endif
 </main>
 @endsection
