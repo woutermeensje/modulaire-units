@@ -13,6 +13,8 @@ Specificatie voor de offertetool in de adminomgeving (`/account/offerte-samenste
 
 De basisunit op de site en in teksten is de Moravia-unit van ca. 3 × 6 m. Containex is voor nu bijzaak: de afwijkende maat hoeft niet in teksten of in de configurator.
 
+**Verkoopprijs is kaal:** alleen de unit(s). Transport, brandstoftoeslag, montage, koppelen, kraan en ander werk komen er altijd los bij en worden doorbelast aan de klant. Levertijd van nieuwe units is meestal 4 tot 8 weken.
+
 ## Afspraken vooraf
 
 1. **Voorbeeldwaarden zijn geen standaard.** Alle waarden onder "Voorbeeld" komen uit dat ene referentieproject. Gebruik ze nooit als default, seeddata of template. Echte waarden vul je per leverancier, unittype en project in. Uitzondering op verzoek van Wouter (18-11-2026): een nieuwe offerte begint met de technische specificatie van de standaardunit van Moravia uit [moravia.md](moravia.md) (`QuoteSpecification::STANDARD`), zonder prijzen en zonder de naam van de leverancier.
