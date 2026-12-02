@@ -4,6 +4,13 @@
 @php
     /** @var \App\Models\Page $page */
     /** @var array{content: string, units: \Illuminate\Database\Eloquent\Collection<int, \App\Models\Unit>} $overview */
+    $requestUrl = url('offerte-aanvragen').'/';
+    $sidebarOptions = [
+        ['url' => url('huren').'/', 'meta' => __('Huren'), 'title' => __('Modulaire units huren'), 'text' => __('Liever flexibel en zonder investering? Bekijk de mogelijkheden om te huren.')],
+        ['url' => url('kopen').'/', 'meta' => __('Kopen'), 'title' => __('Modulaire units kopen'), 'text' => __('Liever zelf eigenaar? Bekijk de mogelijkheden om te kopen.')],
+        ['url' => url('transport-plaatsing').'/', 'meta' => __('Service'), 'title' => __('Transport & plaatsing'), 'text' => __('Wij leveren de units en plaatsen ze direct op jouw locatie.')],
+        ['url' => $requestUrl, 'meta' => __('Gratis'), 'title' => __('Advies op maat'), 'text' => __('Een adviseur denkt met je mee en stuurt een vrijblijvende offerte.'), 'highlight' => true],
+    ];
 @endphp
 
 @section('body_class', 'page page-id-'.$page->id.' page-'.$page->source('slug').' mh-unit-types-page')
@@ -74,5 +81,22 @@
             </div>
         </section>
     @endif
+
+    {{-- Tekstblok met zijbalk onderaan, zelfde opbouw als de huur- en kooppagina's (pages/offer.blade.php). --}}
+    <div class="mh-offer-overlap">
+        <article class="mh-offer-intro">
+            <h2 class="mh-offer-intro__heading">{{ __('Modulaire Units') }}</h2>
+
+            <div class="mh-offer-intro__body text-content">
+                {{-- TODO: tekst van Wouter. --}}
+                <p>Tekst volgt.</p>
+            </div>
+        </article>
+
+        @include('partials.offer-sidebar', [
+            'options' => $sidebarOptions,
+            'button' => ['url' => $requestUrl, 'label' => __('Informatie aanvragen')],
+        ])
+    </div>
 </main>
 @endsection
