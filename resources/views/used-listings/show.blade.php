@@ -8,13 +8,7 @@
 
 @section('content')
     <main class="mhu-single-page" id="content">
-        <nav class="mhu-breadcrumb" aria-label="Breadcrumb">
-            <a href="{{ \App\Support\SiteUrl::path('') }}">{{ __('Home') }}</a>
-            <span class="mhu-breadcrumb__sep" aria-hidden="true">›</span>
-            <a href="/{{ \App\Http\Controllers\UsedListingController::PAGE_PATH }}/">{{ __('Gebruikt') }}</a>
-            <span class="mhu-breadcrumb__sep" aria-hidden="true">›</span>
-            <span aria-current="page">{{ $listing->title }}</span>
-        </nav>
+        @include('partials.breadcrumbs')
 
         <div class="mh-product-wrapper">
             @include('partials.item-gallery', ['images' => $listing->gallery(), 'title' => $listing->title])

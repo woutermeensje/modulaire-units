@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Page;
 use App\Models\Post;
-use App\Models\Product;
 use App\Models\Redirect;
 use App\Models\Unit;
 use App\Models\UnitTerm;
@@ -41,7 +40,6 @@ class SitemapController extends Controller
         Post::query()->published()->where('noindex', false)->get()
             ->each(fn (Post $post) => $urls->push(...$this->entries(fn (): string => $post->url(), $post->updated_at, $post)));
 
-        $urls->push(...$this->entries(fn (): string => SiteUrl::route('units.index'), Unit::query()->max('updated_at')));
         $urls->push(...$this->entries(fn (): string => SiteUrl::route('unit-composer.public'), null));
 
         Unit::query()->published()->where('noindex', false)->get()
@@ -49,11 +47,6 @@ class SitemapController extends Controller
 
         UnitTerm::query()->whereHas('units')->get()
             ->each(fn (UnitTerm $term) => $urls->push(...$this->entries(fn (): string => $term->url(), $term->updated_at, $term)));
-
-        $urls->push(...$this->entries(fn (): string => SiteUrl::route('products.index'), Product::query()->max('updated_at')));
-
-        Product::query()->published()->where('noindex', false)->get()
-            ->each(fn (Product $product) => $urls->push(...$this->entries(fn (): string => $product->url(), $product->updated_at, $product)));
 
         Vacancy::query()->published()->where('noindex', false)->get()
             ->each(fn (Vacancy $vacancy) => $urls->push(...$this->entries(fn (): string => $vacancy->url(), $vacancy->updated_at, $vacancy)));

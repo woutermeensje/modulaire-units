@@ -24,7 +24,7 @@ class ProductResource extends Resource
 
     public string $icon = 'ph-package';
 
-    public ?string $description = 'De voormalige WooCommerce-producten (/winkel/). Bezoekers voegen ze toe aan "Mijn offerte".';
+    public ?string $description = 'De voormalige WooCommerce-producten. De winkel (/winkel/ en /product/...) staat sinds december 2026 niet meer online; de producten blijven bewaard voor offertes waar ze al in staan.';
 
     public function query(Builder $query): Builder
     {

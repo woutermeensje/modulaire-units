@@ -7,6 +7,7 @@ use App\Models\Page;
 use App\Models\UsedListing;
 use App\Services\Content\ShortcodeRenderer;
 use App\Services\SubmissionRecorder;
+use App\Support\Breadcrumbs;
 use App\Support\Seo;
 use App\Support\SiteUrl;
 use Illuminate\Http\RedirectResponse;
@@ -47,7 +48,7 @@ class UsedListingController extends Controller
                 description: $listing->summary(),
                 canonical: $listing->url(),
                 image: $listing->coverImage(),
-            ))->withAlternates(fn (): string => $listing->url()),
+            ))->withAlternates(fn (): string => $listing->url())->withBreadcrumbs(Breadcrumbs::for($listing)),
         ]);
     }
 

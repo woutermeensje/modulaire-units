@@ -24,6 +24,7 @@
     <header class="mh-offer-hero" @if ($service['image']) style="--mh-offer-hero-image: url('{{ url($service['image']) }}');" @endif>
         <div class="mh-offer-hero__panel">
             <div class="mh-offer-hero__content">
+                @include('partials.breadcrumbs', ['class' => 'mhu-breadcrumb--hero'])
                 <h1 id="mh-service-title">{{ $service['title'] }}</h1>
                 @if ($service['intro'] !== '')
                     <div class="mh-offer-hero__lead mh-service__intro">{!! $service['intro'] !!}</div>

@@ -5,22 +5,13 @@
 @section('content')
     <main id="content" class="site-main mh-post">
         <article class="mh-post__article">
-            <nav class="mhu-breadcrumb" aria-label="Breadcrumb">
-                <a href="{{ \App\Support\SiteUrl::path('') }}">{{ __('Home') }}</a>
-                <span class="mhu-breadcrumb__sep" aria-hidden="true">›</span>
-                <a href="{{ \App\Support\SiteUrl::route('blog.index') }}">{{ __('Blog') }}</a>
-                <span class="mhu-breadcrumb__sep" aria-hidden="true">›</span>
-                <span aria-current="page">{{ $post->title }}</span>
-            </nav>
+            @include('partials.breadcrumbs')
 
             <header class="mh-post__header">
-                @if ($post->category)
-                    <a class="mh-post__category" href="{{ $post->category->url() }}">{{ $post->category->name }}</a>
-                @endif
                 <h1 class="mh-post__title">{{ $post->title }}</h1>
                 <p class="mh-post__meta">
                     @if ($post->author)
-                        <a href="{{ $post->author->url() }}">{{ $post->author->name }}</a>
+                        <span>{{ $post->author->name }}</span>
                         <span class="mh-blog__meta-sep" aria-hidden="true">·</span>
                     @endif
                     @if ($post->published_at)

@@ -1,0 +1,42 @@
+/* ── Kruimelpad (partials.breadcrumbs): Home › Huren › Kantoorunits huren ── */
+
+.mhu-breadcrumb {
+  color: #777;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.mhu-breadcrumb a {
+  color: #777;
+  text-decoration: none;
+}
+
+.mhu-breadcrumb a:hover {
+  color: var(--color-primary-text, #2B6E8F);
+}
+
+.mhu-breadcrumb__sep {
+  margin: 0 8px;
+  color: #b4b4b4;
+}
+
+/* In de blauwe hero van de huur-, koop- en dienstpagina's */
+.mhu-breadcrumb--hero,
+.mhu-breadcrumb--hero a,
+.mhu-breadcrumb--hero .mhu-breadcrumb__sep {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.mhu-breadcrumb--hero a:hover {
+  color: #fff;
+}
+
+/* Boven de tekst van een gewone pagina, bijv. /algemene-voorwaarden/huur/ */
+.mhu-breadcrumb--page {
+  max-width: 1140px;
+  margin: 32px auto 0;
+}
+
+.mhu-breadcrumb--page + .page-header {
+  padding-top: 12px;
+}

@@ -22,6 +22,8 @@
     @endisset
 
     <main id="content" class="site-main page type-page">
+        @include('partials.breadcrumbs', ['class' => 'mhu-breadcrumb--page'])
+
         @if ($showTitle)
             <div class="page-header">
                 <h1 class="entry-title">{{ $page->title }}</h1>

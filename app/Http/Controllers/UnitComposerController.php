@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Page;
 use App\Services\Content\ShortcodeRenderer;
+use App\Support\Breadcrumbs;
 use App\Support\Seo;
+use App\Support\SiteUrl;
 use App\Support\UnitConfiguration;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -26,7 +28,8 @@ class UnitComposerController extends Controller
         $page = Page::query()->published()->where('path', self::PAGE_PATH)->first();
         $page = $page?->hasTranslation() ? $page : null;
 
-        $seo = Seo::route(__('Unit samenstellen'), __('Stel je eigen modulaire unit samen in 3D: kies de afmeting, het aantal units, de kleuren en waar ramen en deuren komen.'), 'unit-composer.public');
+        $seo = Seo::route(__('Unit samenstellen'), __('Stel je eigen modulaire unit samen in 3D: kies de afmeting, het aantal units, de kleuren en waar ramen en deuren komen.'), 'unit-composer.public')
+            ->withBreadcrumbs(Breadcrumbs::trail(__('Unit samenstellen'), SiteUrl::route('unit-composer.public')));
 
         if ($page?->meta_title) {
             $seo->title = $page->meta_title;

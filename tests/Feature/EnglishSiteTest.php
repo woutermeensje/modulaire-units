@@ -95,7 +95,7 @@ class EnglishSiteTest extends TestCase
         $this->get('/en/units/office-unit-6x3/')->assertOk()->assertSee('Office unit 6x3');
         $this->get('/en/units/kantoorunit-6x3/')->assertNotFound();
         $this->get('/en/what-is-modular-construction/')->assertOk()->assertSee('What is modular construction?');
-        $this->get('/en/units/')->assertOk()->assertSee('/en/units/office-unit-6x3/', false);
+        $this->get('/en/units/')->assertStatus(301);
     }
 
     public function test_the_sitemap_lists_both_languages_with_alternates(): void

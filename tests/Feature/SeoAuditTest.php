@@ -25,7 +25,7 @@ class SeoAuditTest extends TestCase
         );
     }
 
-    public function test_sitemap_leaves_out_redirected_pages_and_lists_the_shop(): void
+    public function test_sitemap_leaves_out_redirected_and_removed_pages(): void
     {
         Page::factory()->create(['slug' => 'aanbod', 'content' => '']);
         Page::factory()->create(['slug' => 'modulaire-units']);
@@ -35,17 +35,25 @@ class SeoAuditTest extends TestCase
             ->assertOk()
             ->assertSee('<loc>'.url('modulaire-units').'/</loc>', false)
             ->assertDontSee('<loc>'.url('aanbod').'/</loc>', false)
-            ->assertSee('<loc>'.url('winkel').'/</loc>', false);
+            ->assertDontSee('<loc>'.url('winkel').'/</loc>', false)
+            ->assertDontSee('<loc>'.url('units').'/</loc>', false);
     }
 
-    public function test_blog_archives_per_author_and_category_are_not_indexed(): void
+    public function test_blog_archives_per_author_and_category_redirect_to_the_blog(): void
     {
-        $author = Author::factory()->create(['slug' => 'nick']);
-        $category = Category::factory()->create(['slug' => 'uncategorized']);
-        Post::factory()->create(['author_id' => $author->id, 'category_id' => $category->id]);
+        $author = Author::factory()->create(['slug' => 'nick', 'name' => 'Nick']);
+        $category = Category::factory()->create(['slug' => 'uncategorized', 'name' => 'Uncategorized']);
+        Page::factory()->create(['slug' => 'blog', 'title' => 'Blog']);
+        $post = Post::factory()->create(['author_id' => $author->id, 'category_id' => $category->id]);
 
-        $this->get('/author/nick/')->assertOk()->assertSee('<meta name="robots" content="noindex, follow">', false);
-        $this->get('/category/uncategorized/')->assertOk()->assertSee('<meta name="robots" content="noindex, follow">', false);
+        $this->get('/author/nick/')->assertStatus(301)->assertRedirect(url('blog').'/');
+        $this->get('/category/uncategorized/')->assertStatus(301)->assertRedirect(url('blog').'/');
+
+        $this->get($post->url())->assertOk()
+            ->assertSee('Nick')
+            ->assertDontSee('href="/author/', false)
+            ->assertDontSee('href="/category/', false);
+        $this->get('/blog/')->assertOk()->assertDontSee('Uncategorized');
     }
 
     public function test_a_subpage_with_a_hero_has_the_heading_of_its_content_as_only_h1(): void

@@ -1,0 +1,110 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\MenuItem;
+use App\Models\Page;
+use App\Models\Post;
+use App\Models\Unit;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class SiteStructureTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_a_subpage_shows_its_trail_and_adds_breadcrumb_schema(): void
+    {
+        $rent = Page::factory()->create(['slug' => 'huren', 'title' => 'Huren']);
+        Page::factory()->create(['slug' => 'kantoorunits', 'parent_id' => $rent->id, 'title' => 'Kantoorunits huren']);
+
+        $this->get('/huren/kantoorunits/')
+            ->assertOk()
+            ->assertSeeInOrder(['mh-offer-hero', 'aria-label="Breadcrumb"', '<a href="/">Home</a>', '<a href="/huren/">Huren</a>', '<span aria-current="page">Kantoorunits huren</span>', '<h1'], false)
+            ->assertSee('"@type":"BreadcrumbList"', false)
+            ->assertSee('{"@type":"ListItem","position":2,"name":"Huren","item":"'.url('huren').'/"}', false)
+            ->assertSee('{"@type":"ListItem","position":3,"name":"Kantoorunits huren","item":"'.url('huren/kantoorunits').'/"}', false);
+    }
+
+    public function test_an_unpublished_parent_page_is_left_out_of_the_trail(): void
+    {
+        $terms = Page::factory()->create(['slug' => 'algemene-voorwaarden', 'title' => 'Algemene voorwaarden', 'status' => 'draft']);
+        Page::factory()->create(['slug' => 'huur', 'parent_id' => $terms->id, 'title' => 'Huur']);
+
+        $this->get('/algemene-voorwaarden/huur/')
+            ->assertOk()
+            ->assertSeeInOrder(['aria-label="Breadcrumb"', '<a href="/">Home</a>', '<span aria-current="page">Huur</span>'], false)
+            ->assertDontSee('"name":"Algemene voorwaarden"', false);
+    }
+
+    public function test_the_home_page_has_no_trail(): void
+    {
+        Page::factory()->create(['slug' => '', 'title' => 'Home']);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertDontSee('aria-label="Breadcrumb"', false)
+            ->assertDontSee('BreadcrumbList', false);
+    }
+
+    public function test_units_and_posts_hang_under_their_overview_page(): void
+    {
+        Page::factory()->create(['slug' => 'modulaire-units', 'title' => 'Modulaire units']);
+        Page::factory()->create(['slug' => 'blog', 'title' => 'Blog']);
+        $unit = Unit::factory()->create(['title' => 'Basis Unit', 'slug' => 'basis-unit']);
+        $post = Post::factory()->create(['title' => 'Regels en wetgeving']);
+
+        $this->get($unit->url())
+            ->assertOk()
+            ->assertSeeInOrder(['<a href="/modulaire-units/">Modulaire units</a>', '<span aria-current="page">Basis Unit</span>'], false)
+            ->assertDontSee('href="/units/"', false);
+
+        $this->get($post->url())
+            ->assertOk()
+            ->assertSeeInOrder(['<a href="/blog/">Blog</a>', '<span aria-current="page">Regels en wetgeving</span>'], false)
+            ->assertSee('"@type":"BreadcrumbList"', false);
+    }
+
+    public function test_the_unit_composer_has_a_trail_in_its_schema(): void
+    {
+        $this->get('/unit-samensteller/')
+            ->assertOk()
+            ->assertSee('{"@type":"ListItem","position":2,"name":"Unit samenstellen","item":"'.url('unit-samensteller').'/"}', false);
+    }
+
+    public function test_removed_pages_redirect_permanently_to_the_page_that_covers_them(): void
+    {
+        $buy = Page::factory()->create(['slug' => 'kopen', 'title' => 'Kopen']);
+        Page::factory()->create(['slug' => 'containers', 'parent_id' => $buy->id]);
+        Page::factory()->create(['slug' => 'modulaire-units']);
+
+        $this->get('/winkel/')->assertStatus(301)->assertRedirect(url('kopen').'/');
+        $this->get('/product/10ft-container/')->assertStatus(301)->assertRedirect(url('kopen/containers').'/');
+        $this->get('/product/modulaire-woningunit/')->assertStatus(301)->assertRedirect(url('modulaire-units').'/');
+        $this->get('/product/onbekend-product/')->assertStatus(301)->assertRedirect(url('kopen').'/');
+        $this->get('/product-categorie/containers/')->assertStatus(301)->assertRedirect(url('kopen').'/');
+        $this->get('/units/')->assertStatus(301)->assertRedirect(url('modulaire-units').'/');
+        $this->get('/en/units/')->assertStatus(301)->assertRedirect(url('modulaire-units').'/');
+        $this->get('/en/shop/')->assertStatus(301)->assertRedirect(url('kopen').'/');
+    }
+
+    public function test_footer_migration_links_the_sleeping_and_festival_units_pages_once(): void
+    {
+        $rent = MenuItem::factory()->create(['menu' => 'footer', 'label' => 'HUREN', 'url' => null]);
+        $buy = MenuItem::factory()->create(['menu' => 'footer', 'label' => 'KOPEN', 'url' => null]);
+        MenuItem::factory()->create(['menu' => 'footer', 'parent_id' => $rent->id, 'label' => 'Flex units', 'url' => '/huren/flex-units/', 'sort' => 9]);
+
+        $migration = require database_path('migrations/2026_12_03_081150_add_sleeping_and_festival_units_to_footer.php');
+
+        $migration->up();
+        $migration->up();
+
+        $this->assertSame(['/huren/flex-units/', '/huren/slaapunits/', '/huren/festivals-units/'], $rent->children()->pluck('url')->all());
+        $this->assertSame(['/kopen/slaapunits/'], $buy->children()->pluck('url')->all());
+
+        $migration->down();
+
+        $this->assertSame(['/huren/flex-units/'], $rent->children()->pluck('url')->all());
+        $this->assertSame([], $buy->children()->pluck('url')->all());
+    }
+}

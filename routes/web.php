@@ -4,8 +4,8 @@ use App\Http\Controllers\Admin\UnitPreviewController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\FormController;
 use App\Http\Controllers\PageController;
-use App\Http\Controllers\ProductController;
 use App\Http\Controllers\QuoteController;
+use App\Http\Controllers\RemovedPageController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\UnitComposerController;
@@ -72,22 +72,22 @@ $publicRoutes = function (string $locale): void {
 
         Route::get('blog', [BlogController::class, 'index'])->name('blog.index');
         Route::get('blog/page/{page}', [BlogController::class, 'index'])->whereNumber('page')->name('blog.page');
-        Route::get('category/{slug}', [BlogController::class, 'category'])->name('blog.category');
-        Route::get('author/{slug}', [BlogController::class, 'author'])->name('blog.author');
+        Route::get('category/{slug}', [RemovedPageController::class, 'blogArchive'])->name('blog.category');
+        Route::get('author/{slug}', [RemovedPageController::class, 'blogArchive'])->name('blog.author');
 
         Route::get($segment('unit-samensteller', 'unit-composer'), UnitComposerController::class)->name('unit-composer.public');
 
-        Route::get('units', [UnitController::class, 'index'])->name('units.index');
+        Route::get('units', [RemovedPageController::class, 'units'])->name('units.index');
         Route::get('units/{slug}', [UnitController::class, 'show'])->name('units.show');
         Route::get('{prefix}/{slug}', [UnitController::class, 'taxonomy'])
             ->where('prefix', implode('|', UnitTerm::prefixes($locale)))
             ->name('units.taxonomy');
 
-        Route::get($segment('winkel', 'shop'), [ProductController::class, 'index'])->name('products.index');
-        Route::get('product/{slug}', [ProductController::class, 'show'])->name('products.show');
+        Route::get($segment('winkel', 'shop'), [RemovedPageController::class, 'shop'])->name('products.index');
+        Route::get('product/{slug}', [RemovedPageController::class, 'product'])->name('products.show');
 
         if ($locale === Locale::SOURCE) {
-            Route::get('product-categorie/{slug}', fn () => redirect('/winkel/', 301));
+            Route::get('product-categorie/{slug}', [RemovedPageController::class, 'shop']);
         }
 
         Route::get($segment('vacature/{slug}', 'vacancy/{slug}'), [VacancyController::class, 'show'])->name('vacancies.show');

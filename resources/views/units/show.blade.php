@@ -4,13 +4,7 @@
 
 @section('content')
     <main class="mhu-single-page" id="content">
-        <nav class="mhu-breadcrumb" aria-label="Breadcrumb">
-            <a href="{{ \App\Support\SiteUrl::path('') }}">{{ __('Home') }}</a>
-            <span class="mhu-breadcrumb__sep" aria-hidden="true">›</span>
-            <a href="{{ \App\Support\SiteUrl::route('units.index') }}">{{ __('Units') }}</a>
-            <span class="mhu-breadcrumb__sep" aria-hidden="true">›</span>
-            <span aria-current="page">{{ $unit->title }}</span>
-        </nav>
+        @include('partials.breadcrumbs')
 
         <div class="mh-product-wrapper">
             @if ($viewer)

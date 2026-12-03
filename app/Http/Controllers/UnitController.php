@@ -11,15 +11,6 @@ use Illuminate\View\View;
 
 class UnitController extends Controller
 {
-    public function index(): View
-    {
-        return view('units.index', [
-            'units' => Unit::query()->published()->translated()->with('terms')->orderBy('sort')->latest('published_at')->get(),
-            'archiveTitle' => 'Units',
-            'seo' => Seo::route('Units', __('Bekijk alle modulaire units van ModulaireHuisvesting.nl: kopen, huren en gebruikt.'), 'units.index'),
-        ]);
-    }
-
     public function taxonomy(string $prefix, string $slug): View
     {
         $term = UnitTerm::query()

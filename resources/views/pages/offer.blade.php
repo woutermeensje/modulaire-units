@@ -68,6 +68,7 @@
     <header class="mh-offer-hero" @if ($landing['image']) style="--mh-offer-hero-image: url('{{ url($landing['image']) }}');" @endif>
         <div class="mh-offer-hero__panel">
             <div class="mh-offer-hero__content">
+                @include('partials.breadcrumbs', ['class' => 'mhu-breadcrumb--hero'])
                 <h1 id="mh-offer-title">{{ $heroTitle }}</h1>
                 <p class="mh-offer-hero__lead">{{ $page->hero['subtitle'] ?? __('Bekijk de mogelijkheden en vraag vrijblijvend informatie aan bij :site.', ['site' => \App\Models\Setting::get('site_name')]) }}</p>
                 <div class="mh-offer-hero__actions">

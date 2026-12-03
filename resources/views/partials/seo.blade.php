@@ -59,5 +59,6 @@
             'publisher' => ['@id' => url('/').'/#organization'],
             'inLanguage' => \App\Support\Locale::isSource() ? 'nl-NL' : $language['hreflang'],
         ],
+        ...(count($seo->breadcrumbs) > 1 ? [\App\Support\Breadcrumbs::schema($seo->breadcrumbs)] : []),
     ],
 ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>

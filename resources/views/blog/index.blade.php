@@ -12,7 +12,7 @@
             'title' => $post->title,
             'image' => $post->featured_image,
             'image_alt' => $post->featured_image_alt,
-            'category' => $post->category?->name,
+            'category' => null,
             'author' => $post->author?->name,
             'date' => $post->published_at?->translatedFormat('d F Y'),
             'excerpt' => $post->summary(),

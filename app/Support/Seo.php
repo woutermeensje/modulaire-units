@@ -16,6 +16,7 @@ class Seo
 {
     /**
      * @param  array<string, string>  $alternates  The URL of this page per language (locale => root-relative URL), for hreflang and the language switch.
+     * @param  list<array{name: string, url: string}>  $breadcrumbs  The path from the home page to this page (App\Support\Breadcrumbs).
      */
     public function __construct(
         public string $title,
@@ -25,6 +26,7 @@ class Seo
         public bool $noindex = false,
         public string $type = 'website',
         public array $alternates = [],
+        public array $breadcrumbs = [],
     ) {}
 
     public static function make(string $title, ?string $description = null, ?string $canonical = null): self
@@ -57,6 +59,8 @@ class Seo
             type: $model instanceof Post ? 'article' : 'website',
         );
 
+        $seo->breadcrumbs = Breadcrumbs::for($model);
+
         return method_exists($model, 'url') ? $seo->withAlternates(fn (): string => $model->url(), $model) : $seo;
     }
 
@@ -88,6 +92,16 @@ class Seo
 
             $this->alternates[$locale] = Locale::using($locale, $url);
         }
+
+        return $this;
+    }
+
+    /**
+     * @param  list<array{name: string, url: string}>  $breadcrumbs
+     */
+    public function withBreadcrumbs(array $breadcrumbs): self
+    {
+        $this->breadcrumbs = $breadcrumbs;
 
         return $this;
     }

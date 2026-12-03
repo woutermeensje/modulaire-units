@@ -2,8 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Author;
-use App\Models\Category;
 use App\Models\Page;
 use App\Models\Post;
 use App\Services\Content\ShortcodeRenderer;
@@ -24,36 +22,6 @@ class BlogController extends Controller
         $seo = $blogPage ? Seo::for($blogPage) : Seo::route('Blog', null, 'blog.index');
 
         return $this->archive(Post::query(), $page, $blogPage?->title ?? 'Blog', $seo, SiteUrl::route('blog.index'));
-    }
-
-    public function category(string $slug): View
-    {
-        $category = Category::query()->whereLocalized('slug', $slug)->firstOrFail();
-
-        return $this->archive(
-            $category->posts()->getQuery(),
-            (int) request('page', 1),
-            $category->name,
-            Seo::make($category->name, $category->description ?: __('Alle blogartikelen in de categorie :name: tips, regels en achtergronden over modulaire units en tijdelijke huisvesting.', ['name' => $category->name]), $category->url())
-                ->withAlternates(fn (): string => $category->url(), $category)
-                ->withoutIndexing(),
-            $category->url(),
-        );
-    }
-
-    public function author(string $slug): View
-    {
-        $author = Author::query()->whereLocalized('slug', $slug)->firstOrFail();
-
-        return $this->archive(
-            $author->posts()->getQuery(),
-            (int) request('page', 1),
-            $author->name,
-            Seo::make(__(':name, auteur', ['name' => $author->name]), $author->bio ?: __('Lees alle blogartikelen van :name over modulaire units, tijdelijke huisvesting en de regels die daarbij horen.', ['name' => $author->name]), $author->url())
-                ->withAlternates(fn (): string => $author->url(), $author)
-                ->withoutIndexing(),
-            $author->url(),
-        );
     }
 
     public function renderPost(Post $post): View
