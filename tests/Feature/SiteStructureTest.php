@@ -5,7 +5,9 @@ namespace Tests\Feature;
 use App\Models\MenuItem;
 use App\Models\Page;
 use App\Models\Post;
+use App\Models\Redirect;
 use App\Models\Unit;
+use App\Models\UnitTerm;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -106,5 +108,41 @@ class SiteStructureTest extends TestCase
 
         $this->assertSame(['/huren/flex-units/'], $rent->children()->pluck('url')->all());
         $this->assertSame([], $buy->children()->pluck('url')->all());
+    }
+
+    public function test_spelling_migration_writes_portiersloge_everywhere_and_redirects_the_old_urls(): void
+    {
+        $page = Page::factory()->create([
+            'slug' => 'portiersloge',
+            'content' => '[units_catalog type="portierslodge"]<h2>Modulaire portierslodge kopen</h2><p>Een Portierloge op <a href="/units/portierloge-3x3/">de unit</a>.</p><img src="/media/units/portierloge-3x3-front.svg" alt="">',
+        ]);
+        $unit = Unit::factory()->create(['title' => 'Portierloge - 3x3', 'slug' => 'portierloge-3x3', 'configuration_images' => ['front' => 'media/units/portierloge-3x3-front.svg']]);
+        $term = UnitTerm::factory()->create(['taxonomy' => UnitTerm::TYPE, 'name' => 'Portierslodge', 'slug' => 'portierslodge']);
+        $unit->terms()->attach($term);
+
+        $migration = require database_path('migrations/2026_12_03_094957_spell_portiersloge_consistently.php');
+
+        $migration->up();
+        $migration->up();
+
+        $this->assertSame(
+            '[units_catalog type="portiersloge"]<h2>Modulaire portiersloge kopen</h2><p>Een Portiersloge op <a href="/units/portiersloge-3x3/">de unit</a>.</p><img src="/media/units/portierloge-3x3-front.svg" alt="">',
+            $page->refresh()->content,
+        );
+        $this->assertSame('Portiersloge - 3x3', $unit->refresh()->title);
+        $this->assertSame('portiersloge-3x3', $unit->slug);
+        $this->assertSame(['front' => 'media/units/portierloge-3x3-front.svg'], $unit->configuration_images);
+        $this->assertSame(['Portiersloge', 'portiersloge'], [$term->refresh()->name, $term->slug]);
+        $this->assertSame(2, Redirect::query()->count());
+
+        $this->get('/units/portierloge-3x3/')->assertStatus(301)->assertRedirect(url('units/portiersloge-3x3').'/');
+        $this->get('/unit-type/portierslodge/')->assertStatus(301)->assertRedirect(url('unit-type/portiersloge').'/');
+        $this->get('/units/portiersloge-3x3/')->assertOk()->assertSee('Portiersloge - 3x3');
+        $this->get('/units/bestaat-niet/')->assertNotFound();
+
+        $migration->down();
+
+        $this->assertSame('portierloge-3x3', $unit->refresh()->slug);
+        $this->assertSame(0, Redirect::query()->count());
     }
 }
