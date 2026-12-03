@@ -6,6 +6,7 @@ use App\Models\Page;
 use App\Support\SiteUrl;
 use Dom\Element;
 use Dom\HTMLDocument;
+use Dom\Text;
 
 /**
  * Turns the (imported Elementor) content of a /huren/, /kopen/ or /verkopen/ page into the parts of the offer landing layout:
@@ -127,6 +128,15 @@ class OfferLanding
                 $widget->classList->contains('elementor-widget-image') => $body .= $widget->innerHTML,
                 default => null,
             };
+        }
+
+        // Shortcodes placed after the Elementor markup (e.g. [werkwijze] on /over-ons/) are blocks as well.
+        $pattern = '/\[('.implode('|', ShortcodeRenderer::SHORTCODES).')[^\]]*\]/i';
+
+        foreach ($document->body->childNodes as $node) {
+            if ($node instanceof Text && preg_match_all($pattern, $node->textContent, $matches)) {
+                array_push($shortcodes, ...$matches[0]);
+            }
         }
 
         return [$body, array_values(array_filter($shortcodes))];

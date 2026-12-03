@@ -380,6 +380,26 @@ class PublicSiteTest extends TestCase
             ->assertSee('Hoe nu verder?');
     }
 
+    public function test_option_template_keeps_a_shortcode_placed_after_the_elementor_markup_as_block(): void
+    {
+        Page::factory()->create([
+            'slug' => 'over-ons',
+            'title' => 'Over ons',
+            'template' => 'option',
+            'content' => '<div class="elementor">'
+                .'<div class="elementor-widget elementor-widget-text-editor"><h1>Over Ons</h1><p>Wie wij zijn.</p></div>'
+                .'</div>'
+                ."\n[werkwijze]",
+        ]);
+
+        $this->get('/over-ons/')
+            ->assertOk()
+            ->assertSee('<h1 id="mh-option-title" class="mh-offer-intro__heading">Over Ons</h1>', false)
+            ->assertSee('Mogelijkheden')
+            ->assertSee('<section class="mh-offer-block">', false)
+            ->assertDontSee('[werkwijze]', false);
+    }
+
     public function test_modulaire_units_page_lists_the_first_created_unit_first(): void
     {
         Page::factory()->create(['slug' => 'modulaire-units', 'title' => 'Modulaire units', 'content' => '']);
