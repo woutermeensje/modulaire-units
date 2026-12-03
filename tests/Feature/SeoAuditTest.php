@@ -138,4 +138,30 @@ class SeoAuditTest extends TestCase
         $this->assertTrue(Redirect::query()->where('from_path', '/aanbod')->exists());
         $this->assertSame(0, $other->children()->count());
     }
+
+    public function test_seo_rewrite_migration_only_replaces_old_or_empty_titles_and_descriptions(): void
+    {
+        $buy = Page::factory()->create(['slug' => 'kopen', 'meta_title' => 'Modulaire Units Kopen? | ModulaireHuisvesting.nl', 'meta_description' => null]);
+        $buildingUnits = Page::factory()->create(['slug' => 'bouwunits', 'parent_id' => $buy->id, 'meta_title' => 'Bouwunits | Modulaire bouwunits | Kopen', 'meta_description' => 'Eigen tekst uit het CMS.']);
+        $post = Post::factory()->create(['slug' => 'waar-kun-je-tweedehands-kantoorunits-kopen', 'meta_title' => 'Waar kun je tweedehands kantoorunits kopen? - ModulaireHuisvesting.nl']);
+
+        $migration = require database_path('migrations/2026_12_03_085004_rewrite_seo_titles_and_meta_descriptions.php');
+
+        $migration->up();
+        $migration->up();
+
+        $this->assertSame('Modulaire units kopen - ModulaireHuisvesting.nl', $buy->refresh()->meta_title);
+        $this->assertStringStartsWith('Modulaire units kopen voor zakelijk gebruik', $buy->meta_description);
+        $this->assertSame('Bouwunits kopen - ModulaireHuisvesting.nl', $buildingUnits->refresh()->meta_title);
+        $this->assertSame('Eigen tekst uit het CMS.', $buildingUnits->meta_description);
+        $this->assertSame('Tweedehands kantoorunits kopen - ModulaireHuisvesting.nl', $post->refresh()->meta_title);
+
+        $this->get('/kopen/')->assertSee('<title>Modulaire units kopen - ModulaireHuisvesting.nl</title>', false);
+
+        $migration->down();
+
+        $this->assertSame('Modulaire Units Kopen? | ModulaireHuisvesting.nl', $buy->refresh()->meta_title);
+        $this->assertStringStartsWith('Modulaire units kopen als tijdelijke of lange termijn oplossing', $buy->meta_description);
+        $this->assertSame('Eigen tekst uit het CMS.', $buildingUnits->refresh()->meta_description);
+    }
 }
