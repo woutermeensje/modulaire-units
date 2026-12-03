@@ -99,6 +99,35 @@
                 {!! $landing['body'] !!}
             </div>
 
+            {{-- /huren/ en /kopen/ linken naar hun subpagina's (de piramide uit de SEO-regels). --}}
+            @if ($landing['subpages']->isNotEmpty())
+                <h2 class="mh-offer-intro__heading mh-offer-intro__heading--sub">{{ $isRental ? __('Modulaire units huren per type') : __('Modulaire units kopen per type') }}</h2>
+                <ul class="mh-offer-links">
+                    @foreach ($landing['subpages'] as $subpage)
+                        <li><a href="{{ $subpage->url() }}">{{ $subpage->title }}</a></li>
+                    @endforeach
+                </ul>
+            @endif
+
+            {{-- Voorbeeldunits met prijs die bij deze pagina passen (App\Services\Content\ExampleUnits). --}}
+            @if ($landing['units']->isNotEmpty())
+                <h2 class="mh-offer-intro__heading mh-offer-intro__heading--sub">{{ __('Voorbeeldunits met prijs') }}</h2>
+                <ul class="mh-offer-units">
+                    @foreach ($landing['units'] as $unit)
+                        <li class="mh-offer-unit">
+                            <a class="mh-offer-unit__title" href="{{ $unit->url() }}">{{ $unit->title }}</a>
+                            <p class="mh-offer-unit__text">{{ $unit->summary(25) }}</p>
+                            <p class="mh-offer-unit__price">
+                                @if ($unit->rentPrice())
+                                    {{ __('Huren') }}: {{ $unit->rentPrice() }} <span aria-hidden="true">·</span>
+                                @endif
+                                {{ __('Kopen') }}: {{ $unit->buyPrice() }}
+                            </p>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+
             {{-- Vaste afsluiting, onderaan elke huur-, koop- en verkooppagina. --}}
             <h2 class="mh-offer-intro__heading mh-offer-intro__heading--sub">{{ __('Hoe nu verder?') }}</h2>
             <p class="mh-offer-intro__platform mh-offer-intro__platform--bottom">

@@ -372,3 +372,55 @@
     padding: 1rem;
   }
 }
+
+/* ── Links naar de subpagina's (/huren/, /kopen/) en voorbeeldunits met prijs (subpagina's) ── */
+.mh-offer-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mh-offer-links a::before {
+  content: "›";
+  margin-right: 0.5rem;
+  color: #b4b4b4;
+}
+
+.mh-offer-units {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mh-offer-unit {
+  padding: 1rem 1.25rem;
+  background: #fff;
+  border: 1px solid #dedede;
+  border-radius: 5px;
+}
+
+.mh-offer-unit__title {
+  font-size: var(--text-lg);
+}
+
+.mh-offer-unit__text,
+.mh-offer-unit__price {
+  margin: 0.35rem 0 0;
+}
+
+.mh-offer-unit__price {
+  color: var(--color-text, #333);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+@media (max-width: 600px) {
+  .mh-offer-links {
+    grid-template-columns: 1fr;
+  }
+}

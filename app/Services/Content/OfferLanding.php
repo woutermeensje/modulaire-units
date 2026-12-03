@@ -3,10 +3,12 @@
 namespace App\Services\Content;
 
 use App\Models\Page;
+use App\Models\Unit;
 use App\Support\SiteUrl;
 use Dom\Element;
 use Dom\HTMLDocument;
 use Dom\Text;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Turns the (imported Elementor) content of a /huren/, /kopen/ or /verkopen/ page into the parts of the offer landing layout:
@@ -33,7 +35,14 @@ class OfferLanding
      */
     public const OWN_INTRO_PATHS = ['huren', 'huren/kantines'];
 
-    public function __construct(private ShortcodeRenderer $shortcodes) {}
+    /**
+     * Subpages whose rent and buy versions have a different slug: slug => slug of the counterpart.
+     *
+     * @var array<string, string>
+     */
+    private const COUNTERPART_SLUGS = ['kantines' => 'kantine', 'kantine' => 'kantines'];
+
+    public function __construct(private ShortcodeRenderer $shortcodes, private ExampleUnits $exampleUnits) {}
 
     public static function appliesTo(Page $page): bool
     {
@@ -51,22 +60,29 @@ class OfferLanding
     }
 
     /**
-     * @return array{section: string, heading: string, body: string, blocks: list<string>, image: ?string, counterpart: ?Page, own_intro: bool}
+     * The overview pages /huren/ and /kopen/ list their subpages; a subpage gets the example units that fit it.
+     *
+     * @return array{section: string, heading: string, body: string, blocks: list<string>, image: ?string, counterpart: ?Page, own_intro: bool, subpages: Collection<int, Page>, units: Collection<int, Unit>}
      */
     public function build(Page $page): array
     {
         $section = (string) static::section($page);
         $isOverview = $page->source('path') === $section;
         $otherSection = $section === 'huren' ? 'kopen' : 'huren';
+        $slug = (string) $page->source('slug');
 
         return [
             'section' => $section,
             ...$this->article($page),
             'image' => $this->heroImage($page),
             'counterpart' => $section === self::SALE_SECTION ? null : Page::query()->published()
-                ->where('path', $isOverview ? $otherSection : $otherSection.'/'.$page->source('slug'))
+                ->where('path', $isOverview ? $otherSection : $otherSection.'/'.(self::COUNTERPART_SLUGS[$slug] ?? $slug))
                 ->first(),
             'own_intro' => in_array($page->source('path'), self::OWN_INTRO_PATHS, true),
+            'subpages' => $isOverview && $section !== self::SALE_SECTION
+                ? $page->children()->published()->get()->filter(fn (Page $child): bool => $child->hasTranslation())->values()
+                : new Collection,
+            'units' => $this->exampleUnits->forPage($page),
         ];
     }
 

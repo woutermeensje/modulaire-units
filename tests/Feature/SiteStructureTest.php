@@ -145,4 +145,41 @@ class SiteStructureTest extends TestCase
         $this->assertSame('portierloge-3x3', $unit->refresh()->slug);
         $this->assertSame(0, Redirect::query()->count());
     }
+
+    public function test_rent_overview_links_to_its_subpages(): void
+    {
+        $rent = Page::factory()->create(['slug' => 'huren', 'title' => 'Huren']);
+        Page::factory()->create(['slug' => 'kantoorunits', 'parent_id' => $rent->id, 'title' => 'Kantoorunits huren']);
+        Page::factory()->create(['slug' => 'slaapunits', 'parent_id' => $rent->id, 'title' => 'Slaapunits huren']);
+        Page::factory()->create(['slug' => 'concept', 'parent_id' => $rent->id, 'title' => 'Concept huren', 'status' => 'draft']);
+
+        $this->get('/huren/')
+            ->assertOk()
+            ->assertSeeInOrder(['Modulaire units huren per type', '<a href="/huren/kantoorunits/">Kantoorunits huren</a>', '<a href="/huren/slaapunits/">Slaapunits huren</a>', 'Hoe nu verder?'], false)
+            ->assertDontSee('Concept huren');
+    }
+
+    public function test_a_subpage_links_to_its_example_units_and_the_units_link_back(): void
+    {
+        $rent = Page::factory()->create(['slug' => 'huren', 'title' => 'Huren']);
+        $buy = Page::factory()->create(['slug' => 'kopen', 'title' => 'Kopen']);
+        Page::factory()->create(['slug' => 'kantines', 'parent_id' => $rent->id, 'title' => 'Kantines huren']);
+        Page::factory()->create(['slug' => 'kantine', 'parent_id' => $buy->id, 'title' => 'Kantine units kopen']);
+        Page::factory()->create(['slug' => 'containers', 'parent_id' => $rent->id, 'title' => 'Containers huren']);
+        $basis = Unit::factory()->create(['title' => 'Basis Unit', 'slug' => 'basis-unit', 'price_rent_week' => 60, 'excerpt' => 'Een unit van 3 x 6 meter.']);
+        Unit::factory()->create(['title' => 'Geschakelde units', 'slug' => 'geschakelde-units', 'status' => 'draft']);
+
+        $this->get('/huren/kantines/')
+            ->assertOk()
+            ->assertSeeInOrder(['Voorbeeldunits met prijs', '<a class="mh-offer-unit__title" href="/units/basis-unit/">Basis Unit</a>', 'Een unit van 3 x 6 meter.', 'per week', 'Hoe nu verder?'], false)
+            ->assertDontSee('Geschakelde units')
+            ->assertSee('href="/kopen/kantine/"', false);
+
+        $this->get('/kopen/kantine/')->assertOk()->assertSee('href="/huren/kantines/"', false);
+        $this->get('/huren/containers/')->assertOk()->assertDontSee('Voorbeeldunits met prijs');
+
+        $this->get($basis->url())
+            ->assertOk()
+            ->assertSeeInOrder(['Deze unit huren of kopen', '<a href="/huren/kantines/">Kantines huren</a>', '<a href="/kopen/kantine/">Kantine units kopen</a>'], false);
+    }
 }

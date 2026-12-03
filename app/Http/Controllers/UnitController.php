@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Redirect;
 use App\Models\Unit;
 use App\Models\UnitTerm;
+use App\Services\Content\ExampleUnits;
 use App\Services\Content\ShortcodeRenderer;
 use App\Support\Locale;
 use App\Support\Seo;
@@ -58,6 +59,7 @@ class UnitController extends Controller
             'unit' => $unit,
             'content' => app(ShortcodeRenderer::class)->render($unit->content),
             'relatedUnits' => $relatedUnits,
+            'landingPages' => app(ExampleUnits::class)->pagesFor($unit),
             'viewer' => $unit->viewer(),
             'seo' => Seo::for($unit, $unit->summary(30) ?: __('Bekijk de :title van ModulaireHuisvesting.nl: kopen of huren, met transport en plaatsing. Vraag vrijblijvend informatie aan.', ['title' => $unit->title])),
         ]);

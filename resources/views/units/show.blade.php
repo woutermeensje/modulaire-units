@@ -75,6 +75,18 @@
             </div>
         @endif
 
+        {{-- De huur- en koopsubpagina's waar deze unit als voorbeeld op staat (App\Services\Content\ExampleUnits). --}}
+        @if ($landingPages->isNotEmpty())
+            <div class="mh-col-description">
+                <h2>{{ __('Deze unit huren of kopen') }}</h2>
+                <ul class="mh-offer-links">
+                    @foreach ($landingPages as $landingPage)
+                        <li><a href="{{ $landingPage->url() }}">{{ $landingPage->title }}</a></li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         @if ($relatedUnits->isNotEmpty())
             <div class="mh-col-description mh-related">
                 <h2>{{ __('Gerelateerde units') }}</h2>
