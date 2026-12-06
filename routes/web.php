@@ -79,7 +79,7 @@ $publicRoutes = function (string $locale): void {
 
         Route::get('units', [RemovedPageController::class, 'units'])->name('units.index');
         Route::get('units/{slug}', [UnitController::class, 'show'])->name('units.show');
-        Route::get('{prefix}/{slug}', [UnitController::class, 'taxonomy'])
+        Route::get('{prefix}/{slug}', [RemovedPageController::class, 'unitTerm'])
             ->where('prefix', implode('|', UnitTerm::prefixes($locale)))
             ->name('units.taxonomy');
 

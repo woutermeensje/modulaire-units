@@ -30,7 +30,7 @@
                     <div class="mh-product-cats">
                         @foreach ([\App\Models\UnitTerm::OFFER, \App\Models\UnitTerm::TYPE, \App\Models\UnitTerm::CONDITION] as $taxonomy)
                             @foreach ($unit->termsFor($taxonomy) as $term)
-                                <a href="{{ $term->url() }}">{{ $term->name }}</a>
+                                <span>{{ $term->name }}</span>
                             @endforeach
                         @endforeach
                     </div>

@@ -136,7 +136,7 @@ class SiteStructureTest extends TestCase
         $this->assertSame(2, Redirect::query()->count());
 
         $this->get('/units/portierloge-3x3/')->assertStatus(301)->assertRedirect(url('units/portiersloge-3x3').'/');
-        $this->get('/unit-type/portierslodge/')->assertStatus(301)->assertRedirect(url('unit-type/portiersloge').'/');
+        $this->get('/unit-type/portierslodge/')->assertStatus(301)->assertRedirect(url('huren/portiersloge').'/');
         $this->get('/units/portiersloge-3x3/')->assertOk()->assertSee('Portiersloge - 3x3');
         $this->get('/units/bestaat-niet/')->assertNotFound();
 

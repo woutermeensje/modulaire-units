@@ -461,14 +461,15 @@ class PublicSiteTest extends TestCase
             ->assertDontSee('href="/huren/bouwunits/"', false);
     }
 
-    public function test_unit_detail_and_taxonomy_archive(): void
+    public function test_unit_detail_shows_its_categories_without_links(): void
     {
         $term = UnitTerm::factory()->create(['taxonomy' => UnitTerm::CONDITION, 'name' => 'Nieuw', 'slug' => 'nieuw']);
         $unit = Unit::factory()->create(['title' => '20ft Modulaire Unit', 'slug' => '20ft-modulaire-unit', 'price_buy' => 'Prijs op aanvraag.']);
         $unit->terms()->attach($term);
 
-        $this->get('/units/20ft-modulaire-unit/')->assertOk()->assertSee('20ft Modulaire Unit')->assertSee('Op aanvraag')->assertDontSee('Prijs op aanvraag.');
-        $this->get('/conditie/nieuw/')->assertOk()->assertSee('20ft Modulaire Unit');
+        $this->get('/units/20ft-modulaire-unit/')->assertOk()->assertSee('20ft Modulaire Unit')->assertSee('Op aanvraag')->assertDontSee('Prijs op aanvraag.')
+            ->assertSee('<span>Nieuw</span>', false)->assertDontSee('href="'.url('conditie/nieuw'), false);
+        $this->get('/sitemap.xml')->assertOk()->assertDontSee('conditie/nieuw');
     }
 
     public function test_configured_units_offer_a_3d_view(): void
@@ -586,17 +587,27 @@ class PublicSiteTest extends TestCase
         $this->assertStringEndsWith('…', html_entity_decode($match[1]));
     }
 
-    public function test_unit_taxonomy_archives_have_a_title_and_description(): void
+    public function test_unit_category_archives_redirect_to_the_page_that_covers_them(): void
     {
-        $unit = Unit::factory()->create();
-        $term = UnitTerm::factory()->create(['taxonomy' => UnitTerm::CONDITION, 'slug' => 'nieuw', 'name' => 'Nieuw', 'description' => null]);
-        $unit->terms()->attach($term);
+        UnitTerm::factory()->create(['taxonomy' => UnitTerm::TYPE, 'slug' => 'kantoorunit', 'translations' => ['en' => ['slug' => 'office-unit']]]);
 
-        $this->get('/conditie/nieuw/')
-            ->assertOk()
-            ->assertSee('<title>Nieuw - Modulaire units - ', false)
-            ->assertSee('<meta name="description" content="Bekijk alle modulaire units in de categorie Nieuw', false)
-            ->assertDontSee('Archieven');
+        $redirects = [
+            '/unit-type/kantoorunit/' => 'huren/kantoorunits',
+            '/unit-type/portierslodge/' => 'huren/portiersloge',
+            '/unit-type/schoolunit/' => 'huren/klaslokalen',
+            '/conditie/gebruikt/' => 'gebruikt',
+            '/conditie/nieuw/' => 'modulaire-units',
+            '/aanbod/huur/' => 'huren',
+            '/aanbod/koop/' => 'kopen',
+            '/aanbod/koop-huur/' => 'modulaire-units',
+            '/unit-type/bestaat-niet/' => 'modulaire-units',
+            '/en/unit-type/office-unit/' => 'en/huren/kantoorunits',
+            '/en/condition/used/' => 'en/modulaire-units',
+        ];
+
+        foreach ($redirects as $from => $to) {
+            $this->get($from)->assertStatus(301)->assertRedirect(url($to).'/');
+        }
     }
 
     public function test_unit_composer_has_a_canonical_url_and_is_in_the_sitemap(): void

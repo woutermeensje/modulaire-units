@@ -6,7 +6,6 @@ use App\Models\Page;
 use App\Models\Post;
 use App\Models\Redirect;
 use App\Models\Unit;
-use App\Models\UnitTerm;
 use App\Models\UsedListing;
 use App\Models\Vacancy;
 use App\Support\Locale;
@@ -44,9 +43,6 @@ class SitemapController extends Controller
 
         Unit::query()->published()->where('noindex', false)->get()
             ->each(fn (Unit $unit) => $urls->push(...$this->entries(fn (): string => $unit->url(), $unit->updated_at, $unit)));
-
-        UnitTerm::query()->whereHas('units')->get()
-            ->each(fn (UnitTerm $term) => $urls->push(...$this->entries(fn (): string => $term->url(), $term->updated_at, $term)));
 
         Vacancy::query()->published()->where('noindex', false)->get()
             ->each(fn (Vacancy $vacancy) => $urls->push(...$this->entries(fn (): string => $vacancy->url(), $vacancy->updated_at, $vacancy)));

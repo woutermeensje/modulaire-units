@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Redirect;
 use App\Models\Unit;
-use App\Models\UnitTerm;
 use App\Services\Content\ExampleUnits;
 use App\Services\Content\ShortcodeRenderer;
 use App\Support\Locale;
@@ -17,28 +16,6 @@ use Illuminate\View\View;
 
 class UnitController extends Controller
 {
-    public function taxonomy(Request $request, string $prefix, string $slug): View|RedirectResponse
-    {
-        $term = UnitTerm::query()
-            ->where('taxonomy', UnitTerm::taxonomyForPrefix($prefix))
-            ->whereLocalized('slug', $slug)
-            ->first();
-
-        if ($term === null) {
-            return $this->redirectOrFail($request);
-        }
-
-        return view('units.index', [
-            'units' => $term->units()->published()->translated()->with('terms')->orderBy('sort')->latest('published_at')->get(),
-            'archiveTitle' => $term->name,
-            'seo' => Seo::make(
-                $term->name.' - '.__('Modulaire units'),
-                $term->description ?: __('Bekijk alle modulaire units in de categorie :name van ModulaireHuisvesting.nl en vraag vrijblijvend informatie of een offerte aan.', ['name' => $term->name]),
-                $term->url(),
-            )->withAlternates(fn (): string => $term->url(), $term),
-        ]);
-    }
-
     public function show(Request $request, string $slug): View|RedirectResponse
     {
         $unit = Unit::query()->whereLocalized('slug', $slug)->with('terms')->first();
