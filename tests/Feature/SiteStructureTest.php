@@ -182,4 +182,23 @@ class SiteStructureTest extends TestCase
             ->assertOk()
             ->assertSeeInOrder(['Deze unit huren of kopen', '<a href="/huren/kantines/">Kantines huren</a>', '<a href="/kopen/kantine/">Kantine units kopen</a>'], false);
     }
+
+    public function test_the_team_page_is_removed_and_redirects_to_over_ons(): void
+    {
+        Page::factory()->create(['slug' => 'over-ons']);
+        Page::factory()->create(['slug' => 'ons-team', 'content' => '[team]']);
+        $contact = MenuItem::factory()->create(['menu' => 'main', 'label' => 'Contact', 'url' => '/contact/']);
+        MenuItem::factory()->create(['menu' => 'main', 'parent_id' => $contact->id, 'label' => 'Ons Team', 'url' => '/ons-team/']);
+
+        $migration = require database_path('migrations/2026_12_17_180653_remove_ons_team_page_and_redirect_to_over_ons.php');
+
+        $migration->up();
+        $migration->up();
+
+        $this->assertFalse(Page::query()->where('path', 'ons-team')->exists());
+        $this->assertFalse(MenuItem::query()->where('url', '/ons-team/')->exists());
+        $this->assertSame(1, Redirect::query()->count());
+        $this->get('/ons-team/')->assertStatus(301)->assertRedirect(url('over-ons').'/');
+        $this->get('/')->assertDontSee('href="/ons-team/"', false);
+    }
 }
