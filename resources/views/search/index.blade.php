@@ -14,7 +14,7 @@
             <form class="mh-search__form" method="get" action="{{ \App\Support\SiteUrl::route('search') }}">
                 <label class="screen-reader-text" for="mh-search-page-input">{{ __('Zoeken') }}</label>
                 <input type="hidden" name="type" value="{{ $type }}">
-                <input id="mh-search-page-input" type="search" name="s" value="{{ $query }}" placeholder="{{ __('Zoek units, pagina\'s of artikelen') }}">
+                <input id="mh-search-page-input" type="search" name="s" value="{{ $query }}" placeholder="{{ __('Zoek een unit') }}">
                 <button type="submit" class="mh-btn mh-btn--accent">{{ __('Zoeken') }}</button>
             </form>
 
@@ -23,15 +23,6 @@
             @else
                 <h2 class="mh-blog__list-title">{{ $type === \App\Services\UnitSearch::CONDITION_USED ? __('Gebruikte units (:count)', ['count' => $units->count()]) : __('Nieuwe units (:count)', ['count' => $units->count()]) }}</h2>
                 @include('shortcodes.units-grid', ['units' => $units])
-
-                @if ($otherResults->isNotEmpty())
-                    <h2 class="mh-blog__list-title">{{ __('Pagina\'s en artikelen (:count)', ['count' => $otherResults->count()]) }}</h2>
-                    <ul class="mh-search__results">
-                        @foreach ($otherResults as $result)
-                            <li><a href="{{ $result['url'] }}">{{ $result['title'] }}</a>@if ($result['excerpt'])<p>{{ $result['excerpt'] }}</p>@endif</li>
-                        @endforeach
-                    </ul>
-                @endif
             @endif
         </div>
     </main>

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Page;
 use App\Models\Unit;
 use App\Models\UnitTerm;
 use App\Models\User;
@@ -154,5 +155,17 @@ class HeaderSearchTest extends TestCase
             ->get(route('search'))
             ->assertOk()
             ->assertDontSee('>Account aanmaken</a>', false);
+    }
+
+    public function test_search_page_shows_units_only_and_no_pages(): void
+    {
+        Page::factory()->create(['title' => 'Testpagina over de basis', 'content' => '<p>De basis van onze afspraken.</p>']);
+        $this->composedUnit(['title' => 'Basis Unit'], []);
+
+        $this->get(route('search', ['s' => 'basis']))
+            ->assertOk()
+            ->assertSee('Basis Unit')
+            ->assertDontSee('Testpagina over de basis')
+            ->assertDontSee('Pagina\'s en artikelen');
     }
 }
