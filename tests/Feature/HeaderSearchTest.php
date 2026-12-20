@@ -7,6 +7,8 @@ use App\Models\Unit;
 use App\Models\UnitTerm;
 use App\Models\User;
 use App\Support\SiteUrl;
+use App\Support\UnitConfiguration;
+use App\Support\UnitRenderer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -70,6 +72,17 @@ class HeaderSearchTest extends TestCase
 
         $this->assertEqualsCanonicalizing(['Kantine 20ft', 'Schaftruimte', '6 x 3 unit'], array_column($response->json('units'), 'title'));
         $this->assertStringContainsString('type=new', $response->json('url'));
+    }
+
+    public function test_suggestions_carry_the_3d_view_of_a_configured_unit(): void
+    {
+        $unit = $this->composedUnit(['title' => 'Kantine 20ft', 'configuration' => UnitConfiguration::STARTER], [$this->new]);
+
+        $response = $this->getJson(route('search.suggestions', ['s' => 'kantine', 'type' => 'new']))->assertOk();
+
+        $this->assertSame($unit->viewer()['configuration'], $response->json('units.0.viewer.configuration'));
+        $this->assertSame($unit->viewer()['dimensions'], $response->json('units.0.viewer.dimensions'));
+        $this->assertSame(UnitRenderer::BACKDROPS, $response->json('backdrops'));
     }
 
     public function test_suggestions_follow_the_condition_filter(): void

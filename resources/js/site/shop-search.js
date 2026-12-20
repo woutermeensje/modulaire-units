@@ -113,6 +113,37 @@ document.querySelectorAll('.mh-shopsearch').forEach((form) => {
         }
     };
 
+    // Geconfigureerde units tekenen we zoals hun 3D-weergave op /modulaire-units/; Three.js laadt pas bij de eerste.
+    const thumbnails = new Map();
+    let viewerModule = null;
+
+    const drawThumbnails = (data) => {
+        data.units.forEach((unit, index) => {
+            if (!unit.viewer) {
+                return;
+            }
+
+            const key = JSON.stringify(unit.viewer);
+            if (!thumbnails.has(key)) {
+                viewerModule ??= import('../unit-viewer');
+                thumbnails.set(key, viewerModule.then(({ renderUnitThumbnail }) => renderUnitThumbnail(unit.viewer.configuration, unit.viewer.dimensions, data.backdrops)));
+            }
+
+            thumbnails.get(key)
+                .catch(() => unit.image)
+                .then((src) => {
+                    const thumb = panel.querySelector(`[data-suggestion-thumb="${index}"]`);
+                    // Alleen invullen als dit nog dezelfde suggestie is.
+                    if (src && thumb && thumb.closest('a')?.getAttribute('href') === unit.url && !thumb.firstChild) {
+                        const img = document.createElement('img');
+                        img.src = src;
+                        img.alt = '';
+                        thumb.appendChild(img);
+                    }
+                });
+        });
+    };
+
     const render = (data, term) => {
         if (data.units.length === 0) {
             const composerUrl = form.dataset.unitComposerUrl;
@@ -122,7 +153,7 @@ document.querySelectorAll('.mh-shopsearch').forEach((form) => {
         } else {
             const items = data.units.map((unit, index) => `
                 <a class="mh-shopsearch__suggestion" id="mh-suggestion-${index}" href="${escapeHtml(unit.url)}" role="option" data-suggestion>
-                    <span class="mh-shopsearch__thumb">${unit.image ? `<img src="${escapeHtml(unit.image)}" alt="" loading="lazy">` : ''}</span>
+                    <span class="mh-shopsearch__thumb" data-suggestion-thumb="${index}">${unit.image && !unit.viewer ? `<img src="${escapeHtml(unit.image)}" alt="" loading="lazy">` : ''}</span>
                     <span class="mh-shopsearch__text">
                         <span class="mh-shopsearch__title">${escapeHtml(unit.title)}</span>
                         <span class="mh-shopsearch__meta">${[unit.type, unit.price].filter(Boolean).map(escapeHtml).join(' · ')}</span>
@@ -136,6 +167,7 @@ document.querySelectorAll('.mh-shopsearch').forEach((form) => {
         panel.hidden = false;
         input.setAttribute('aria-expanded', 'true');
         activeIndex = -1;
+        drawThumbnails(data);
     };
 
     function requestSuggestions() {

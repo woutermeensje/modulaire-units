@@ -7,6 +7,7 @@ use App\Models\Unit;
 use App\Models\UnitTerm;
 use App\Services\UnitSearch;
 use App\Support\SiteUrl;
+use App\Support\UnitRenderer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -33,12 +34,15 @@ class SearchSuggestionController extends Controller
             'units' => $unitSearch->search($term, $type, self::LIMIT)->map(fn (Unit $unit): array => [
                 'title' => $unit->title,
                 'url' => $unit->url(),
+                // A configured unit is drawn in the browser like its 3D view on /modulaire-units/; the stored 3D photo is only used without WebGL.
+                'viewer' => ($viewer = $unit->viewer()) ? ['configuration' => $viewer['configuration'], 'dimensions' => $viewer['dimensions']] : null,
                 'image' => ($image = $unit->photo3d()) ? SiteUrl::media(Media::variant($image, 'medium')) : null,
                 'type' => $unit->termsFor(UnitTerm::TYPE)->pluck('name')->implode(', ') ?: null,
                 'price' => $unit->hasBuyPrice()
                     ? __('Vanaf :price', ['price' => $unit->buyPrice()])
                     : $unit->rentPrice(),
             ])->values(),
+            'backdrops' => UnitRenderer::BACKDROPS,
             'total' => $unitSearch->count($term, $type),
             'url' => SiteUrl::route('search', ['s' => $term, 'type' => $type]),
         ]);

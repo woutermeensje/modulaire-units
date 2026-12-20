@@ -964,3 +964,46 @@ export async function renderUnitPhotos(configuration, dimensions, backdrops, wid
 
   return photos;
 }
+
+let thumbnailStudio = null;
+let thumbnailQueue = Promise.resolve();
+
+/**
+ * Render a small still of a unit from the same angle as the 3D view on the unit cards, for the search suggestions in the
+ * header. One renderer is shared by all thumbnails, so typing in the search field never opens more WebGL contexts.
+ *
+ * @param {{size: string, walls: Record<string, string[]>, colors: {cladding: string, frame: string}, background: string}} configuration
+ * @param {{length: number, depth: number}} dimensions
+ * @param {Record<string, {sky: string, horizon: string, ground: string, groundFar: string}>} backdrops
+ * @returns {Promise<string>} An object URL of the PNG still.
+ */
+export function renderUnitThumbnail(configuration, dimensions, backdrops, width = 312, height = 208) {
+  const job = thumbnailQueue.then(async () => {
+    if (!thumbnailStudio) {
+      const renderer = createRenderer({ preserveDrawingBuffer: true });
+      renderer.setPixelRatio(1);
+      thumbnailStudio = { renderer, stage: createStage(renderer, backdrops), camera: new PerspectiveCamera(35, 1, 0.1, 200) };
+    }
+
+    const { renderer, stage, camera } = thumbnailStudio;
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+
+    stage.show(configuration, dimensions);
+    stage.light('front');
+    // Closer than on the cards: at thumbnail size the unit would otherwise be a speck.
+    aim(camera, new Vector3(), stage.bounds(), 'front', 0.7);
+    renderer.render(stage.scene, camera);
+
+    const blob = await new Promise((resolve, reject) => {
+      renderer.domElement.toBlob((result) => (result ? resolve(result) : reject(new Error('Miniatuur maken mislukt.'))), 'image/png');
+    });
+
+    return URL.createObjectURL(blob);
+  });
+
+  thumbnailQueue = job.catch(() => {});
+
+  return job;
+}
