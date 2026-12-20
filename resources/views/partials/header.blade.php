@@ -6,7 +6,7 @@
     [$ctaUrl, $ctaLabel] = $quoteCount > 0
         ? [\App\Support\SiteUrl::route('quote.show'), __('Mijn offerte')]
         : [url('offerte-aanvragen').'/', __('Informatie aanvragen')];
-    $searchTypes = \App\Http\Controllers\SearchController::types();
+    $searchTypes = \App\Services\UnitSearch::conditions();
     $searchType = \App\Http\Controllers\SearchController::typeFrom(request());
 @endphp
 <div class="mh-topbar">
@@ -38,11 +38,11 @@
             </a>
         </div>
 
-        <form class="mh-shopsearch mh-header__shopsearch" method="get" action="{{ \App\Support\SiteUrl::route('search') }}" role="search">
+        <form class="mh-shopsearch mh-header__shopsearch" method="get" action="{{ \App\Support\SiteUrl::route('search') }}" role="search" data-suggest-url="{{ \App\Support\SiteUrl::route('search.suggestions') }}" data-unit-composer-url="{{ \App\Support\SiteUrl::route('unit-composer.public') }}">
             <input type="hidden" name="type" value="{{ $searchType }}" data-shopsearch-value>
             <div class="mh-shopsearch__keywords">
                 <label class="screen-reader-text" for="mh-shopsearch-input">{{ __('Zoeken') }}</label>
-                <input id="mh-shopsearch-input" class="mh-shopsearch__input" type="search" name="s" value="{{ request()->routeIs('search', 'en.search') ? request()->query('s') : '' }}" placeholder="{{ __('Zoek een unit') }}" autocomplete="off">
+                <input id="mh-shopsearch-input" class="mh-shopsearch__input" type="search" name="s" value="{{ request()->routeIs('search', 'en.search') ? request()->query('s') : '' }}" placeholder="{{ __('Zoek een unit') }}" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="mh-shopsearch-suggestions">
             </div>
             <div class="mh-shopsearch__filter">
                 <button type="button" class="mh-shopsearch__filter-toggle" aria-haspopup="listbox" aria-expanded="false" aria-label="{{ __('Filter: nieuw of gebruikt') }}" data-shopsearch-toggle>
@@ -58,6 +58,7 @@
             <button type="submit" class="mh-shopsearch__submit" aria-label="{{ __('Zoeken') }}">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             </button>
+            <div id="mh-shopsearch-suggestions" class="mh-shopsearch__suggestions" role="listbox" aria-label="{{ __('Gevonden units') }}" hidden data-shopsearch-suggestions></div>
         </form>
 
         <nav class="mh-header__nav" aria-label="{{ __('Primaire navigatie') }}">

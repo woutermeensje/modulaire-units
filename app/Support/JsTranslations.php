@@ -32,6 +32,9 @@ class JsTranslations
         'Klaar. Controleer het voorbeeld en pas zo nodig vakken aan voordat je opslaat.',
         'Geen verbinding met de server. Probeer het opnieuw.',
         "3D-foto's maken…",
+        'Geen units gevonden voor “:query”.',
+        'Stel zelf een unit samen',
+        'Bekijk alle resultaten (:count)',
     ];
 
     /**

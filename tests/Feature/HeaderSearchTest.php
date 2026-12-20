@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Unit;
-use App\Models\UsedListing;
+use App\Models\UnitTerm;
 use App\Models\User;
 use App\Support\SiteUrl;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -13,48 +13,114 @@ class HeaderSearchTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_header_shows_search_with_new_used_filter(): void
+    private UnitTerm $new;
+
+    private UnitTerm $used;
+
+    private User $admin;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->new = UnitTerm::factory()->create(['taxonomy' => UnitTerm::CONDITION, 'name' => 'Nieuw', 'slug' => 'nieuw']);
+        $this->used = UnitTerm::factory()->create(['taxonomy' => UnitTerm::CONDITION, 'name' => 'Gebruikt', 'slug' => 'gebruikt']);
+        $this->admin = User::factory()->admin()->create();
+    }
+
+    /**
+     * A unit of the /modulaire-units/ overview: published and made with the unit designer.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @param  list<UnitTerm>  $terms
+     */
+    private function composedUnit(array $attributes, array $terms): Unit
+    {
+        $unit = Unit::factory()->create($attributes + ['user_id' => $this->admin->id, 'excerpt' => null, 'content' => '<p>Een unit.</p>']);
+        $unit->terms()->attach(collect($terms)->pluck('id'));
+
+        return $unit;
+    }
+
+    public function test_header_shows_search_with_new_used_filter_and_suggestion_url(): void
     {
         $this->get(route('search'))
             ->assertOk()
             ->assertSee('class="mh-shopsearch mh-header__shopsearch"', false)
+            ->assertSee('data-suggest-url="'.SiteUrl::route('search.suggestions').'"', false)
             ->assertSee('name="type" value="new"', false)
             ->assertSee('data-value="new"', false)
             ->assertSee('data-value="used"', false);
     }
 
-    public function test_new_filter_searches_catalogue_units_only(): void
+    public function test_suggestions_match_title_description_and_term_names(): void
     {
-        Unit::factory()->create(['title' => 'Kantoorunit nieuw']);
-        UsedListing::factory()->create(['title' => 'Kantoorunit gebruikt']);
+        $canteenType = UnitTerm::factory()->create(['taxonomy' => UnitTerm::TYPE, 'name' => 'Kantine unit', 'slug' => 'kantine-unit']);
 
-        $this->get(route('search', ['s' => 'Kantoorunit', 'type' => 'new']))
+        $this->composedUnit(['title' => 'Kantine 20ft'], [$this->new]);
+        $this->composedUnit(['title' => 'Schaftruimte', 'content' => '<p>Ingericht als kantine voor 12 man.</p>'], [$this->new]);
+        $this->composedUnit(['title' => '6 x 3 unit'], [$this->new, $canteenType]);
+        $this->composedUnit(['title' => 'Kantoorunit'], [$this->new]);
+
+        $response = $this->getJson(route('search.suggestions', ['s' => 'kantine', 'type' => 'new']))
             ->assertOk()
-            ->assertSee('Kantoorunit nieuw')
-            ->assertDontSee('Kantoorunit gebruikt');
+            ->assertJsonPath('total', 3)
+            ->assertJsonCount(3, 'units');
+
+        $this->assertEqualsCanonicalizing(['Kantine 20ft', 'Schaftruimte', '6 x 3 unit'], array_column($response->json('units'), 'title'));
+        $this->assertStringContainsString('type=new', $response->json('url'));
     }
 
-    public function test_used_filter_searches_published_used_listings_only(): void
+    public function test_suggestions_follow_the_condition_filter(): void
     {
-        Unit::factory()->create(['title' => 'Kantoorunit nieuw']);
-        UsedListing::factory()->create(['title' => 'Unit te koop', 'brand' => 'Containex']);
-        UsedListing::factory()->pending()->create(['title' => 'Niet goedgekeurd', 'brand' => 'Containex']);
+        $this->composedUnit(['title' => 'Kantine nieuw'], [$this->new]);
+        $this->composedUnit(['title' => 'Kantine gebruikt'], [$this->used]);
 
-        $this->get(route('search', ['s' => 'Containex', 'type' => 'used']))
+        $this->getJson(route('search.suggestions', ['s' => 'kantine', 'type' => 'used']))
             ->assertOk()
-            ->assertSee('Unit te koop')
-            ->assertDontSee('Niet goedgekeurd')
-            ->assertDontSee('Kantoorunit nieuw')
+            ->assertJsonPath('total', 1)
+            ->assertJsonPath('units.0.title', 'Kantine gebruikt');
+    }
+
+    public function test_every_word_has_to_match(): void
+    {
+        $this->composedUnit(['title' => 'Kantine 20ft'], [$this->new]);
+        $this->composedUnit(['title' => 'Kantine 10ft'], [$this->new]);
+
+        $this->getJson(route('search.suggestions', ['s' => 'kantine 20ft']))
+            ->assertJsonPath('total', 1)
+            ->assertJsonPath('units.0.title', 'Kantine 20ft');
+    }
+
+    public function test_suggestions_skip_drafts_imported_units_and_short_terms(): void
+    {
+        $this->composedUnit(['title' => 'Kantine concept', 'status' => 'draft'], [$this->new]);
+        Unit::factory()->create(['title' => 'Kantine uit WordPress'])->terms()->attach($this->new);
+
+        $this->getJson(route('search.suggestions', ['s' => 'kantine']))->assertJsonPath('total', 0);
+        $this->getJson(route('search.suggestions', ['s' => 'k']))->assertJsonPath('total', 0)->assertJsonPath('url', null);
+    }
+
+    public function test_search_page_uses_the_same_unit_search(): void
+    {
+        $this->composedUnit(['title' => 'Kantine nieuw'], [$this->new]);
+        $this->composedUnit(['title' => 'Kantine gebruikt'], [$this->used]);
+
+        $this->get(route('search', ['s' => 'kantine', 'type' => 'used']))
+            ->assertOk()
+            ->assertSee('Gebruikte units (1)')
+            ->assertSee('Kantine gebruikt')
+            ->assertDontSee('Kantine nieuw')
             ->assertSee('name="type" value="used"', false);
     }
 
     public function test_unknown_filter_falls_back_to_new_units(): void
     {
-        Unit::factory()->create(['title' => 'Sanitairunit']);
+        $this->composedUnit(['title' => 'Sanitairunit'], [$this->new]);
 
         $this->get(route('search', ['s' => 'Sanitairunit', 'type' => 'iets-anders']))
             ->assertOk()
-            ->assertSee('Sanitairunit')
+            ->assertSee('Nieuwe units (1)')
             ->assertSee('name="type" value="new"', false);
     }
 

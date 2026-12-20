@@ -4,9 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Page;
 use App\Models\Post;
-use App\Models\Unit;
-use App\Models\UsedListing;
 use App\Services\Content\ShortcodeRenderer;
+use App\Services\UnitSearch;
 use App\Support\Seo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -14,60 +13,36 @@ use Illuminate\View\View;
 
 class SearchController extends Controller
 {
-    public const TYPE_NEW = 'new';
-
-    public const TYPE_USED = 'used';
-
     /**
-     * The filter in the search bar of the top bar: new units from the catalogue or used units offered on /gebruikt/.
-     *
-     * @return array<string, string>
-     */
-    public static function types(): array
-    {
-        return [
-            self::TYPE_NEW => __('Nieuw'),
-            self::TYPE_USED => __('Gebruikt'),
-        ];
-    }
-
-    /**
-     * The chosen filter, falling back to new units for a missing or unknown value.
+     * The chosen filter (new or used units), falling back to new units for a missing or unknown value.
      */
     public static function typeFrom(Request $request): string
     {
-        $type = (string) $request->query('type', self::TYPE_NEW);
+        $type = (string) $request->query('type', UnitSearch::CONDITION_NEW);
 
-        return array_key_exists($type, self::types()) ? $type : self::TYPE_NEW;
+        return array_key_exists($type, UnitSearch::conditions()) ? $type : UnitSearch::CONDITION_NEW;
     }
 
-    public function __invoke(Request $request): View
+    /**
+     * The search term from the query string, trimmed and at most 100 characters.
+     */
+    public static function termFrom(Request $request): string
     {
-        $query = Str::limit(trim((string) $request->query('s', '')), 100, '');
+        return Str::limit(trim((string) $request->query('s', '')), 100, '');
+    }
+
+    public function __invoke(Request $request, UnitSearch $unitSearch): View
+    {
+        $query = self::termFrom($request);
         $type = self::typeFrom($request);
 
         $units = collect();
-        $usedListings = collect();
         $otherResults = collect();
 
         if ($query !== '') {
             $like = '%'.$query.'%';
 
-            if ($type === self::TYPE_USED) {
-                $usedListings = UsedListing::query()->published()
-                    ->where(fn ($builder) => $builder
-                        ->where('title', 'like', $like)
-                        ->orWhere('description', 'like', $like)
-                        ->orWhere('brand', 'like', $like)
-                        ->orWhere('location', 'like', $like))
-                    ->latest('published_at')
-                    ->get();
-            } else {
-                $units = Unit::query()->published()->translated()->with('terms')
-                    ->whereLocalizedLike(['title', 'content'], $like)
-                    ->orderBy('sort')
-                    ->get();
-            }
+            $units = $unitSearch->search($query, $type);
 
             $pages = Page::query()->published()->translated()
                 ->whereLocalizedLike(['title', 'content'], $like)
@@ -99,7 +74,6 @@ class SearchController extends Controller
             'query' => $query,
             'type' => $type,
             'units' => $units,
-            'usedListings' => $usedListings,
             'otherResults' => $otherResults,
             'seo' => $seo,
         ]);

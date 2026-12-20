@@ -20,19 +20,8 @@
 
             @if ($query === '')
                 <p>{{ __('Vul een zoekterm in om te zoeken.') }}</p>
-            @elseif ($type === \App\Http\Controllers\SearchController::TYPE_USED)
-                <h2 class="mh-blog__list-title">{{ __('Gebruikte units (:count)', ['count' => $usedListings->count()]) }}</h2>
-                @if ($usedListings->isEmpty())
-                    <p>{{ __('Geen gebruikte units gevonden.') }} <a href="{{ \App\Support\SiteUrl::route('search', ['s' => $query, 'type' => \App\Http\Controllers\SearchController::TYPE_NEW]) }}">{{ __('Zoek in nieuwe units') }}</a></p>
-                @else
-                    <div class="mh-unit-types__list mh-used__list">
-                        @foreach ($usedListings as $listing)
-                            @include('used-listings.partials.tile', ['listing' => $listing, 'headingTag' => 'h3'])
-                        @endforeach
-                    </div>
-                @endif
             @else
-                <h2 class="mh-blog__list-title">{{ __('Nieuwe units (:count)', ['count' => $units->count()]) }}</h2>
+                <h2 class="mh-blog__list-title">{{ $type === \App\Services\UnitSearch::CONDITION_USED ? __('Gebruikte units (:count)', ['count' => $units->count()]) : __('Nieuwe units (:count)', ['count' => $units->count()]) }}</h2>
                 @include('shortcodes.units-grid', ['units' => $units])
 
                 @if ($otherResults->isNotEmpty())

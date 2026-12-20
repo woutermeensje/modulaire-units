@@ -7,6 +7,7 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\QuoteController;
 use App\Http\Controllers\RemovedPageController;
 use App\Http\Controllers\SearchController;
+use App\Http\Controllers\SearchSuggestionController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\UnitComposerController;
 use App\Http\Controllers\UnitController;
@@ -60,6 +61,9 @@ $publicRoutes = function (string $locale): void {
         Route::post($segment('vacature/{slug}/solliciteren', 'vacancy/{slug}/apply'), [VacancyController::class, 'apply'])->name('vacancies.apply');
         Route::post($segment('gebruikt/aanbod/{slug}/reageren', 'used/listing/{slug}/respond'), [UsedListingController::class, 'respond'])->name('used-listings.respond');
     });
+
+    // Live suggestions under the search bar in the header (JSON).
+    Route::get($segment('zoeken/suggesties', 'search/suggestions'), SearchSuggestionController::class)->middleware('throttle:120,1')->name('search.suggestions');
 
     // Public unit composer: only the free 2D preview, deliberately no AI endpoint.
     Route::post($segment('unit-samensteller/voorbeeld', 'unit-composer/preview'), UnitPreviewController::class)->middleware('throttle:60,1')->name('unit-composer.public.preview');
