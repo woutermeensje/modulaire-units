@@ -10,7 +10,7 @@
             <span aria-current="page">{{ __('Zoeken') }}</span>
         </nav>
         <div class="mh-search">
-            <h1 class="mh-units-catalog__title">{{ $query !== '' ? __('Zoekresultaten voor “:query”', ['query' => $query]) : __('Zoekresultaten') }}</h1>
+            <h1 class="mh-search__title">{{ $query !== '' ? __('Zoekresultaten voor “:query”', ['query' => $query]) : __('Zoekresultaten') }}</h1>
             <form class="mh-search__form" method="get" action="{{ \App\Support\SiteUrl::route('search') }}">
                 <label class="screen-reader-text" for="mh-search-page-input">{{ __('Zoeken') }}</label>
                 <input type="hidden" name="type" value="{{ $type }}">
