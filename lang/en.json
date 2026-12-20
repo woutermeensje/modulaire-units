@@ -404,5 +404,13 @@
     "Aanbod": "Offer",
     "Plaats je units gratis vanuit je account. Na een korte controle verschijnt je advertentie op de pagina Gebruikt.": "List your units for free from your account. After a short check, your listing appears on the Used page.",
     "Bekijk welke gebruikte units nu worden aangeboden.": "See which used units are currently on offer.",
-    "Ervaring met transport en demontage van modulaire units.": "Experience with transporting and dismantling modular units."
+    "Ervaring met transport en demontage van modulaire units.": "Experience with transporting and dismantling modular units.",
+    "Nieuw": "New",
+    "Nieuw of gebruikt": "New or used",
+    "Filter: nieuw of gebruikt": "Filter: new or used",
+    "Zoek een modulaire unit, bijvoorbeeld kantoorunit of sanitairunit": "Search for a modular unit, e.g. office unit or sanitary unit",
+    "Gebruikte units (:count)": "Used units (:count)",
+    "Nieuwe units (:count)": "New units (:count)",
+    "Geen gebruikte units gevonden.": "No used units found.",
+    "Zoek in nieuwe units": "Search new units"
 }

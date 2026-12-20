@@ -1368,3 +1368,188 @@ button.mh-header-search__submit {
     top: 46px !important;
   }
 }
+
+/* ==========================================================================
+   Topbalk boven de header: zoekbalk in webshopstijl met filter Nieuw/Gebruikt.
+   Even hoog als de header, in de kleur van de knop "Informatie aanvragen".
+   De balk scrolt weg; de witte header eronder blijft sticky.
+   ========================================================================== */
+
+.mh-topbar,
+.mh-topbar * {
+  box-sizing: border-box;
+}
+
+.mh-topbar {
+  position: relative;
+  z-index: 9001;
+  display: none; /* Tijdelijk verborgen: aanpak van de topbalk wordt nog bepaald. */
+  background: var(--mh-primary);
+}
+
+.mh-topbar__inner {
+  width: min(100% - 96px, 1840px);
+  min-height: var(--mh-header-h);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mh-shopsearch {
+  display: flex;
+  align-items: stretch;
+  width: min(100%, 760px);
+  height: 44px;
+  margin: 0;
+  background: #fff;
+  border: 1px solid #fff;
+  border-radius: var(--mh-radius);
+}
+
+.mh-shopsearch:focus-within {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+.mh-shopsearch__filter {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+}
+
+.mh-shopsearch__filter-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  padding: 0 14px;
+  border: 0;
+  border-right: 1px solid var(--mh-border);
+  border-radius: var(--mh-radius) 0 0 var(--mh-radius);
+  background: #F4F3F0;
+  color: var(--mh-text);
+  font-family: var(--font-text);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mh-shopsearch__filter-toggle:hover,
+.mh-shopsearch__filter-toggle:focus-visible {
+  background: #EAE8E4;
+  outline: none;
+}
+
+.mh-shopsearch__chev {
+  width: 16px;
+  height: 16px;
+  transition: transform .15s ease;
+}
+
+.mh-shopsearch__filter-toggle[aria-expanded="true"] .mh-shopsearch__chev {
+  transform: rotate(180deg);
+}
+
+.mh-shopsearch__options {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 9010;
+  min-width: 160px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: #fff;
+  border: 1px solid var(--mh-border);
+  border-radius: var(--mh-radius);
+}
+
+.mh-shopsearch__options[hidden] {
+  display: none;
+}
+
+.mh-shopsearch__options li {
+  padding: 9px 12px;
+  border-radius: 4px;
+  color: var(--mh-text);
+  font-family: var(--font-text);
+  font-size: var(--text-sm);
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.mh-shopsearch__options li:hover,
+.mh-shopsearch__options li:focus {
+  background: #F4F3F0;
+  outline: none;
+}
+
+.mh-shopsearch__options li[aria-selected="true"] {
+  color: var(--color-primary-text, #2B6E8F);
+  font-weight: 600;
+}
+
+.mh-shopsearch__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  color: var(--mh-text);
+  font-family: var(--font-text);
+  font-size: var(--text-sm);
+  outline: none;
+  box-shadow: none;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.mh-shopsearch__submit {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--mh-border);
+  border-radius: 0 var(--mh-radius) var(--mh-radius) 0;
+  background: #fff;
+  color: var(--color-primary-text, #2B6E8F);
+  cursor: pointer;
+}
+
+.mh-shopsearch__submit:hover,
+.mh-shopsearch__submit:focus-visible {
+  background: #F4F3F0;
+  outline: none;
+}
+
+.mh-shopsearch__submit svg {
+  width: 20px;
+  height: 20px;
+}
+
+@media (max-width: 960px) {
+  .mh-topbar__inner {
+    width: calc(100% - 32px);
+  }
+}
+
+@media (max-width: 480px) {
+  .mh-shopsearch__filter-toggle {
+    padding: 0 10px;
+  }
+
+  .mh-shopsearch__input {
+    padding: 0 10px;
+  }
+
+  .mh-shopsearch__submit {
+    width: 44px;
+  }
+}

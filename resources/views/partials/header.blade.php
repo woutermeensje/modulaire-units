@@ -6,7 +6,32 @@
     [$ctaUrl, $ctaLabel] = $quoteCount > 0
         ? [\App\Support\SiteUrl::route('quote.show'), __('Mijn offerte')]
         : [url('offerte-aanvragen').'/', __('Informatie aanvragen')];
+    $searchTypes = \App\Http\Controllers\SearchController::types();
+    $searchType = \App\Http\Controllers\SearchController::typeFrom(request());
 @endphp
+<div class="mh-topbar">
+    <div class="mh-topbar__inner">
+        <form class="mh-shopsearch" method="get" action="{{ \App\Support\SiteUrl::route('search') }}" role="search">
+            <input type="hidden" name="type" value="{{ $searchType }}" data-shopsearch-value>
+            <div class="mh-shopsearch__filter">
+                <button type="button" class="mh-shopsearch__filter-toggle" aria-haspopup="listbox" aria-expanded="false" aria-label="{{ __('Filter: nieuw of gebruikt') }}" data-shopsearch-toggle>
+                    <span data-shopsearch-label>{{ $searchTypes[$searchType] }}</span>
+                    <svg class="mh-shopsearch__chev" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <ul class="mh-shopsearch__options" role="listbox" aria-label="{{ __('Nieuw of gebruikt') }}" hidden data-shopsearch-options>
+                    @foreach ($searchTypes as $value => $label)
+                        <li role="option" tabindex="-1" data-value="{{ $value }}" aria-selected="{{ $value === $searchType ? 'true' : 'false' }}">{{ $label }}</li>
+                    @endforeach
+                </ul>
+            </div>
+            <label class="screen-reader-text" for="mh-shopsearch-input">{{ __('Zoeken') }}</label>
+            <input id="mh-shopsearch-input" class="mh-shopsearch__input" type="search" name="s" value="{{ request()->routeIs('search', 'en.search') ? request()->query('s') : '' }}" placeholder="{{ __('Zoek een modulaire unit, bijvoorbeeld kantoorunit of sanitairunit') }}" autocomplete="off">
+            <button type="submit" class="mh-shopsearch__submit" aria-label="{{ __('Zoeken') }}">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            </button>
+        </form>
+    </div>
+</div>
 <header id="mh-header" class="mh-header" role="banner">
     <div class="mh-header__inner">
         <div class="mh-header__brand">
