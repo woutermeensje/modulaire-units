@@ -82,6 +82,19 @@ class HeaderSearchTest extends TestCase
             ->assertJsonPath('units.0.title', 'Kantine gebruikt');
     }
 
+    public function test_unit_without_condition_counts_as_new(): void
+    {
+        $this->composedUnit(['title' => 'Basis Unit'], []);
+        $this->composedUnit(['title' => 'Basis gebruikt'], [$this->used]);
+        $this->composedUnit(['title' => 'Basis beide'], [$this->new, $this->used]);
+
+        $new = $this->getJson(route('search.suggestions', ['s' => 'basis', 'type' => 'new']))->assertJsonPath('total', 2);
+        $this->assertEqualsCanonicalizing(['Basis Unit', 'Basis beide'], array_column($new->json('units'), 'title'));
+
+        $used = $this->getJson(route('search.suggestions', ['s' => 'basis', 'type' => 'used']))->assertJsonPath('total', 2);
+        $this->assertEqualsCanonicalizing(['Basis gebruikt', 'Basis beide'], array_column($used->json('units'), 'title'));
+    }
+
     public function test_every_word_has_to_match(): void
     {
         $this->composedUnit(['title' => 'Kantine 20ft'], [$this->new]);

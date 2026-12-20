@@ -69,10 +69,18 @@ class UnitSearch
     {
         $query = Unit::query()->published()->translated()->whereNotNull('user_id');
 
-        if (isset(self::CONDITION_TERMS[$condition])) {
-            $query->whereHas('terms', fn (Builder $terms) => $terms
-                ->where('taxonomy', UnitTerm::CONDITION)
-                ->where('slug', self::CONDITION_TERMS[$condition]));
+        $hasCondition = fn (string $condition) => fn (Builder $terms) => $terms
+            ->where('taxonomy', UnitTerm::CONDITION)
+            ->where('slug', self::CONDITION_TERMS[$condition]);
+
+        // "Gebruikt" only shows units marked as used. "Nieuw" shows every other unit too: a unit without a condition
+        // (most units made with the designer) counts as new, so it does not disappear from the default search.
+        if ($condition === self::CONDITION_USED) {
+            $query->whereHas('terms', $hasCondition(self::CONDITION_USED));
+        } elseif ($condition === self::CONDITION_NEW) {
+            $query->where(fn (Builder $new) => $new
+                ->whereHas('terms', $hasCondition(self::CONDITION_NEW))
+                ->orWhereDoesntHave('terms', $hasCondition(self::CONDITION_USED)));
         }
 
         foreach (self::words($term) as $word) {
