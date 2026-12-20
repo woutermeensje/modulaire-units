@@ -168,4 +168,20 @@ class HeaderSearchTest extends TestCase
             ->assertDontSee('Testpagina over de basis')
             ->assertDontSee('Pagina\'s en artikelen');
     }
+
+    public function test_search_results_use_the_3d_unit_cards_with_a_help_block_to_contact(): void
+    {
+        $this->composedUnit(['title' => 'Basis Unit'], []);
+
+        $this->get(route('search', ['s' => 'basis']))
+            ->assertOk()
+            ->assertSee('class="mh-unit-tile"', false)
+            ->assertSee('<a class="mh-search-help" href="'.url('contact').'/">', false)
+            ->assertSee('Hulp bij jouw keuze?');
+
+        $this->get(route('search', ['s' => 'bestaatniet']))
+            ->assertOk()
+            ->assertSee('Geen units gevonden.')
+            ->assertSee('class="mh-search-help"', false);
+    }
 }

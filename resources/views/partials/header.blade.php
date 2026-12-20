@@ -111,15 +111,25 @@
 <div id="mh-mobile-nav" class="mh-mobile-nav" aria-hidden="true">
     <div class="mh-mobile-nav__panel">
         <button class="mh-mobile-nav__close" aria-label="{{ __('Menu sluiten') }}">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" width="26" height="26" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
 
         <ul id="menu-hoofdmenu-1" class="mh-mobile-nav__list">
             @foreach ($mainMenu as $item)
-                <li @class(['menu-item', 'menu-item-has-children' => $item->children->isNotEmpty(), 'current-menu-item' => $item->isActive($currentPath)])>
-                    <a href="{{ $item->href() }}">{{ $item->label }}</a>
-                    @if ($item->children->isNotEmpty())
-                        <ul class="sub-menu">
+                @php($hasChildren = $item->children->isNotEmpty())
+                @php($isOpen = $hasChildren && $item->children->contains(fn ($child) => $child->isActive($currentPath)))
+                <li @class(['menu-item', 'menu-item-has-children' => $hasChildren, 'current-menu-item' => $item->isActive($currentPath), 'is-open' => $isOpen])>
+                    @if ($hasChildren)
+                        {{-- Op mobiel klapt een hoofditem met een submenu uit in plaats van naar zijn pagina te gaan. --}}
+                        <button type="button" class="mh-mobile-nav__toggle" aria-expanded="{{ $isOpen ? 'true' : 'false' }}" aria-controls="mh-mobile-sub-{{ $loop->index }}" data-mobile-submenu-toggle>
+                            <span>{{ $item->label }}</span>
+                            <svg class="mh-mobile-nav__chev" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                        </button>
+                    @else
+                        <a href="{{ $item->href() }}">{{ $item->label }}</a>
+                    @endif
+                    @if ($hasChildren)
+                        <ul class="sub-menu" id="mh-mobile-sub-{{ $loop->index }}">
                             @foreach ($item->children as $child)
                                 <li @class(['menu-item', 'current-menu-item' => $child->isActive($currentPath)])><a href="{{ $child->href() }}">{{ $child->label }}</a></li>
                             @endforeach

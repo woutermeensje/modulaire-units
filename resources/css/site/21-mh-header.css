@@ -1801,3 +1801,73 @@ button.mh-header-search__submit {
     padding: 0 12px;
   }
 }
+
+/* ==========================================================================
+   Mobiel menu: groter, vet sluitkruis rechtsboven en uitklapbare submenu's.
+   ========================================================================== */
+
+.mh-mobile-nav button.mh-mobile-nav__close {
+  top: 14px !important;
+  right: 14px !important;
+  width: 48px !important;
+  height: 48px !important;
+  padding: 0 !important;
+  color: #333 !important;
+}
+
+.mh-mobile-nav button.mh-mobile-nav__close:hover,
+.mh-mobile-nav button.mh-mobile-nav__close:focus {
+  background: #F4F3F0 !important;
+  color: #333 !important;
+}
+
+.mh-mobile-nav__close svg {
+  width: 26px;
+  height: 26px;
+}
+
+.mh-mobile-nav button.mh-mobile-nav__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--mh-text);
+  font-family: var(--font-text);
+  font-size: var(--text-base);
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mh-mobile-nav button.mh-mobile-nav__toggle:hover,
+.mh-mobile-nav button.mh-mobile-nav__toggle:focus {
+  background: transparent;
+  color: var(--color-primary-text, #2B6E8F);
+  box-shadow: none;
+}
+
+.mh-mobile-nav__chev {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  color: var(--color-primary-text, #2B6E8F);
+  transition: transform .15s ease;
+}
+
+.mh-mobile-nav__list li.is-open > .mh-mobile-nav__toggle .mh-mobile-nav__chev {
+  transform: rotate(180deg);
+}
+
+.mh-mobile-nav__list li.menu-item-has-children > ul.sub-menu {
+  display: none !important;
+}
+
+.mh-mobile-nav__list li.menu-item-has-children.is-open > ul.sub-menu {
+  display: flex !important;
+}

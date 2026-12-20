@@ -22,7 +22,19 @@
                 <p>{{ __('Vul een zoekterm in om te zoeken.') }}</p>
             @else
                 <h2 class="mh-blog__list-title">{{ $type === \App\Services\UnitSearch::CONDITION_USED ? __('Gebruikte units (:count)', ['count' => $units->count()]) : __('Nieuwe units (:count)', ['count' => $units->count()]) }}</h2>
-                @include('shortcodes.units-grid', ['units' => $units])
+                {{-- Na de tweede unit (of onderaan bij minder units) altijd een blok dat naar de contactpagina leidt. --}}
+                @php($helpBlock = '<a class="mh-search-help" href="'.e(url('contact').'/').'"><span class="mh-search-help__text"><strong>'.e(__('Hulp bij jouw keuze?')).'</strong> '.e(__('Neem dan contact op met ons team.')).'</span><span class="mh-search-help__arrow" aria-hidden="true">→</span></a>')
+                <div class="mh-unit-types__list mh-search__units">
+                    @forelse ($units as $unit)
+                        @include('partials.unit-tile', ['unit' => $unit])
+                        @if ($loop->iteration === 2 || ($loop->last && $loop->count < 2))
+                            {!! $helpBlock !!}
+                        @endif
+                    @empty
+                        <p class="mh-search__empty">{{ __('Geen units gevonden.') }}</p>
+                        {!! $helpBlock !!}
+                    @endforelse
+                </div>
             @endif
         </div>
     </main>

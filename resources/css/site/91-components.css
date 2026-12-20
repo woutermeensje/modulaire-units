@@ -333,6 +333,49 @@
   line-height: 1.3;
 }
 
+/* Unitkaarten in de zoekresultaten (partials/unit-tile) met het blok "Hulp bij jouw keuze?" ertussen. */
+.mh-search__units {
+  margin-top: 8px;
+}
+
+.mh-search__empty {
+  margin: 0;
+}
+
+.mh-search a.mh-search-help {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px;
+  border: 1px solid #d5dee7;
+  border-radius: 12px;
+  background: #e3eaf1;
+  color: #333;
+  font-family: 'Work Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  text-decoration: none;
+  transition: background-color .15s ease;
+}
+
+.mh-search a.mh-search-help:hover,
+.mh-search a.mh-search-help:focus-visible {
+  background: #d8e2ec;
+  color: #333;
+}
+
+.mh-search-help strong {
+  font-weight: 600;
+}
+
+.mh-search-help__arrow {
+  flex: 0 0 auto;
+  color: var(--color-primary-text, #2B6E8F);
+  font-size: 20px;
+  font-weight: 500;
+}
+
 .mh-search__form {
   display: flex;
   gap: 10px;

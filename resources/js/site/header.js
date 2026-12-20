@@ -77,6 +77,19 @@ if (hamburger && mobileNav) {
 
     mobileNav.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
 
+    // Hoofditems met een submenu klappen open en dicht; er staat steeds één submenu open.
+    const submenuToggles = Array.from(mobileNav.querySelectorAll('[data-mobile-submenu-toggle]'));
+    submenuToggles.forEach((toggle) => {
+        toggle.addEventListener('click', () => {
+            const willOpen = toggle.getAttribute('aria-expanded') !== 'true';
+            submenuToggles.forEach((other) => {
+                const open = other === toggle && willOpen;
+                other.setAttribute('aria-expanded', open ? 'true' : 'false');
+                other.closest('li')?.classList.toggle('is-open', open);
+            });
+        });
+    });
+
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape') {
             closeMenu();
