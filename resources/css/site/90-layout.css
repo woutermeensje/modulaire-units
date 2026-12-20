@@ -39,7 +39,7 @@ a.mh-btn--solid.mh-btn--nav-contact,
 button.mh-btn--solid {
   min-height: 44px;
   padding: 10px 26px !important;
-  border-radius: 8px !important;
+  border-radius: 5px !important;
   border-color: #2B6E8F !important;
   background: #2B6E8F !important;
   color: #fff !important;
@@ -213,22 +213,7 @@ body:not(.elementor-page) .site-main.page .page-content {
 }
 
 
-/* ── Header: taalschakelaar als vlaggetje, rechts van de knoppen ── */
-.mh-header a.mh-header__language {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
-  border-radius: 8px;
-  transition: background-color .15s ease;
-}
-
-.mh-header a.mh-header__language:hover,
-.mh-header a.mh-header__language:focus-visible {
-  background: rgba(43, 110, 143, .08);
-}
-
+/* ── Vlaggetje van de taalschakelaar (topbalk en mobiel menu) ── */
 .mh-flag {
   display: block;
   width: 26px;
@@ -236,11 +221,6 @@ body:not(.elementor-page) .site-main.page .page-content {
   border-radius: 3px;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, .12);
   object-fit: cover;
-}
-
-.mh-header a.mh-header__language .mh-flag {
-  width: 28px;
-  height: 19px;
 }
 
 .mh-mobile-nav__language {

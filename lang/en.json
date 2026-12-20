@@ -412,5 +412,12 @@
     "Gebruikte units (:count)": "Used units (:count)",
     "Nieuwe units (:count)": "New units (:count)",
     "Geen gebruikte units gevonden.": "No used units found.",
-    "Zoek in nieuwe units": "Search new units"
+    "Zoek in nieuwe units": "Search new units",
+    "Modulaire units kopen": "Buy modular units",
+    "Modulaire units huren": "Rent modular units",
+    "Nieuw of gebruikt, voor een paar units of een heel project. De unit is daarna van jou.": "New or used, for a few units or a whole project. The unit is yours afterwards.",
+    "Tijdelijk extra ruimte nodig? Huur een unit voor een paar maanden of een paar jaar.": "Need extra space for a while? Rent a unit for a few months or a few years.",
+    "Units kopen": "Buy units",
+    "Units huren": "Rent units",
+    "Of stel zelf je unit samen": "Or configure your own unit"
 }

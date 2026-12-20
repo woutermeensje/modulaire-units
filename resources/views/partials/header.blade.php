@@ -11,8 +11,39 @@
 @endphp
 <div class="mh-topbar">
     <div class="mh-topbar__inner">
-        <form class="mh-shopsearch" method="get" action="{{ \App\Support\SiteUrl::route('search') }}" role="search">
+        <div class="mh-topbar__group">
+            @if (filled($phone = \App\Models\Setting::get('phone')))
+                <a class="mh-topbar__link" href="tel:{{ preg_replace('/[^0-9+]/', '', $phone) }}">
+                    <svg class="mh-topbar__icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                    {{ $phone }}
+                </a>
+                <span class="mh-topbar__sep" aria-hidden="true"></span>
+            @endif
+            <a class="mh-topbar__link" href="{{ \App\Support\SiteUrl::route('unit-composer.public') }}">{{ __('Unit samenstellen') }}</a>
+        </div>
+        <div class="mh-topbar__group">
+            @guest
+                <a class="mh-topbar__link" href="{{ route('register') }}">{{ __('Account aanmaken') }}</a>
+                <span class="mh-topbar__sep" aria-hidden="true"></span>
+            @endguest
+            @include('partials.language-switch', ['class' => 'mh-topbar__link mh-topbar__language', 'showName' => true, 'includeCurrent' => true])
+        </div>
+    </div>
+</div>
+<header id="mh-header" class="mh-header" role="banner">
+    <div class="mh-header__inner">
+        <div class="mh-header__brand">
+            <a href="{{ \App\Support\SiteUrl::path('') }}" class="mh-header__logo-link" aria-label="{{ \App\Models\Setting::get('site_name') }}">
+                <img src="{{ asset('images/logo.svg') }}" alt="{{ \App\Models\Setting::get('site_name') }}" class="mh-header__logo-image" width="800" height="200">
+            </a>
+        </div>
+
+        <form class="mh-shopsearch mh-header__shopsearch" method="get" action="{{ \App\Support\SiteUrl::route('search') }}" role="search">
             <input type="hidden" name="type" value="{{ $searchType }}" data-shopsearch-value>
+            <div class="mh-shopsearch__keywords">
+                <label class="screen-reader-text" for="mh-shopsearch-input">{{ __('Zoeken') }}</label>
+                <input id="mh-shopsearch-input" class="mh-shopsearch__input" type="search" name="s" value="{{ request()->routeIs('search', 'en.search') ? request()->query('s') : '' }}" placeholder="{{ __('Zoek een unit') }}" autocomplete="off">
+            </div>
             <div class="mh-shopsearch__filter">
                 <button type="button" class="mh-shopsearch__filter-toggle" aria-haspopup="listbox" aria-expanded="false" aria-label="{{ __('Filter: nieuw of gebruikt') }}" data-shopsearch-toggle>
                     <span data-shopsearch-label>{{ $searchTypes[$searchType] }}</span>
@@ -24,21 +55,10 @@
                     @endforeach
                 </ul>
             </div>
-            <label class="screen-reader-text" for="mh-shopsearch-input">{{ __('Zoeken') }}</label>
-            <input id="mh-shopsearch-input" class="mh-shopsearch__input" type="search" name="s" value="{{ request()->routeIs('search', 'en.search') ? request()->query('s') : '' }}" placeholder="{{ __('Zoek een modulaire unit, bijvoorbeeld kantoorunit of sanitairunit') }}" autocomplete="off">
             <button type="submit" class="mh-shopsearch__submit" aria-label="{{ __('Zoeken') }}">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             </button>
         </form>
-    </div>
-</div>
-<header id="mh-header" class="mh-header" role="banner">
-    <div class="mh-header__inner">
-        <div class="mh-header__brand">
-            <a href="{{ \App\Support\SiteUrl::path('') }}" class="mh-header__logo-link" aria-label="{{ \App\Models\Setting::get('site_name') }}">
-                <img src="{{ asset('images/logo.svg') }}" alt="{{ \App\Models\Setting::get('site_name') }}" class="mh-header__logo-image" width="800" height="200">
-            </a>
-        </div>
 
         <nav class="mh-header__nav" aria-label="{{ __('Primaire navigatie') }}">
             <ul id="menu-hoofdmenu" class="mh-nav__list">
@@ -66,7 +86,6 @@
                 <a href="{{ route('login') }}" class="mh-header__login">{{ __('Inloggen') }}</a>
             @endauth
             <a href="{{ $ctaUrl }}" class="mh-btn mh-btn--solid mh-btn--nav-contact" data-quote-cta>{{ $ctaLabel }}</a>
-            @include('partials.language-switch', ['class' => 'mh-header__language'])
         </div>
 
         <a href="{{ \App\Support\SiteUrl::route('quote.show') }}" class="mh-header__quote-icon mh-header__quote-icon--always" aria-label="{{ __('Mijn offerte') }}">

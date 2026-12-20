@@ -27,6 +27,59 @@ class PublicSiteTest extends TestCase
         $this->get('/')->assertOk()->assertSee('Welkom bij de modulaire units', false)->assertSee('Inloggen');
     }
 
+    public function test_homepage_hero_is_replaced_by_a_buy_and_a_rent_block_with_their_own_photo(): void
+    {
+        Page::factory()->create([
+            'slug' => '',
+            'template' => 'landing',
+            'hero' => ['image' => 'media/kraan.jpg', 'title' => 'Modulaire units', 'subtitle' => 'Koop of huur', 'button_text' => 'Units samenstellen', 'button_url' => '/unit-samensteller/'],
+        ]);
+        Page::factory()->create(['title' => 'Kopen', 'slug' => 'kopen']);
+        Page::factory()->create(['title' => 'Huren', 'slug' => 'huren']);
+
+        $response = $this->get('/')->assertOk();
+
+        $response->assertSee('<h1 class="mh-home-intro__title">Modulaire units</h1>', false)
+            ->assertSeeInOrder(['/marketing/units/kantoorunits.jpg', 'Modulaire units kopen', 'href="/kopen/"', 'kraan', 'Modulaire units huren', 'href="/huren/"'], false)
+            ->assertSee('<a href="/unit-samensteller/" class="mh-home-intro__link">Of stel zelf je unit samen</a>', false)
+            ->assertDontSee('mh-home-hero', false);
+        $this->assertSame(2, substr_count($response->getContent(), 'background-image: url('));
+    }
+
+    public function test_home_hero_title_migration_removes_koop_en_huur_only_from_the_old_title(): void
+    {
+        $home = Page::factory()->create([
+            'slug' => '',
+            'template' => 'landing',
+            'hero' => ['title' => '<span>Modulaire Units</span> voor <span>Tijdelijke Huisvesting</span> (zowel koop als huur).', 'subtitle' => 'Tekst'],
+        ]);
+        $migration = require database_path('migrations/2026_12_20_061421_remove_koop_en_huur_from_home_hero_title.php');
+
+        $migration->up();
+        $migration->up();
+
+        $this->assertSame('<span>Modulaire Units</span> voor <span>Tijdelijke Huisvesting</span>.', $home->refresh()->hero['title']);
+        $this->assertSame('Tekst', $home->hero['subtitle']);
+
+        $home->update(['hero' => ['title' => 'Eigen titel']]);
+        $migration->up();
+
+        $this->assertSame('Eigen titel', $home->refresh()->hero['title']);
+    }
+
+    public function test_option_page_hero_keeps_its_single_button(): void
+    {
+        Page::factory()->create([
+            'slug' => 'opties-hero',
+            'template' => 'landing',
+            'hero' => ['title' => 'Opties', 'button_text' => 'Units samenstellen', 'button_url' => '/unit-samensteller/'],
+        ]);
+
+        $this->get('/opties-hero/')->assertOk()
+            ->assertSee('mh-home-hero__actions', false)
+            ->assertDontSee('mh-home-intro', false);
+    }
+
     public function test_homepage_text_is_split_into_a_block_per_h2(): void
     {
         Page::factory()->create(['title' => 'Home', 'slug' => '', 'content' => '<div class="elementor"><div class="elementor-widget-text-editor">'

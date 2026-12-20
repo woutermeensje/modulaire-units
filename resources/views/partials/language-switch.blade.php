@@ -2,9 +2,11 @@
     /**
      * Links to this page in the other languages, shown as a flag; without a translation of this page, to the home page
      * of that language. With $showName the name of the language is shown next to the flag (mobile menu).
+     * With $includeCurrent the current language is shown too, as plain text (top bar).
      *
      * @var string $class
      * @var bool|null $showName
+     * @var bool|null $includeCurrent
      */
     $alternates = isset($seo) ? $seo->alternates : [];
     $flags = [
@@ -13,7 +15,12 @@
     ];
 @endphp
 @foreach (\App\Support\Locale::all() as $switchLocale)
-    @continue($switchLocale === \App\Support\Locale::current())
     @php($switchLanguage = \App\Support\Locale::details($switchLocale))
+    @if ($switchLocale === \App\Support\Locale::current())
+        @if ($includeCurrent ?? false)
+            <span class="{{ $class }} is-current" lang="{{ $switchLanguage['hreflang'] }}">{!! $flags[$switchLocale] ?? '' !!}<span>{{ $switchLanguage['name'] }}</span></span>
+        @endif
+        @continue
+    @endif
     <a href="{{ $alternates[$switchLocale] ?? \App\Support\SiteUrl::path('', $switchLocale) }}" class="{{ $class }}" hreflang="{{ $switchLanguage['hreflang'] }}" lang="{{ $switchLanguage['hreflang'] }}" aria-label="{{ $switchLanguage['name'] }}" title="{{ $switchLanguage['name'] }}">{!! $flags[$switchLocale] ?? '' !!}@if ($showName ?? false)<span>{{ $switchLanguage['name'] }}</span>@endif</a>
 @endforeach

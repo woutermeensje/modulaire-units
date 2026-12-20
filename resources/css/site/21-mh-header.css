@@ -1370,9 +1370,9 @@ button.mh-header-search__submit {
 }
 
 /* ==========================================================================
-   Topbalk boven de header: zoekbalk in webshopstijl met filter Nieuw/Gebruikt.
-   Even hoog als de header, in de kleur van de knop "Informatie aanvragen".
-   De balk scrolt weg; de witte header eronder blijft sticky.
+   Topbalk boven de header, zoals op Student-inhuren.nl: links telefoon en
+   unit samenstellen, rechts account aanmaken en de taal. De balk scrolt weg;
+   de witte header eronder blijft sticky.
    ========================================================================== */
 
 .mh-topbar,
@@ -1383,68 +1383,204 @@ button.mh-header-search__submit {
 .mh-topbar {
   position: relative;
   z-index: 9001;
-  display: none; /* Tijdelijk verborgen: aanpak van de topbalk wordt nog bepaald. */
-  background: var(--mh-primary);
+  background: #e3eaf1;
+  border-bottom: 1px solid #d5dee7;
 }
 
 .mh-topbar__inner {
   width: min(100% - 96px, 1840px);
-  min-height: var(--mh-header-h);
+  min-height: 40px;
   margin: 0 auto;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.mh-topbar__group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--font-text);
+  font-size: 13px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.mh-topbar a.mh-topbar__link,
+.mh-topbar a.mh-topbar__link:visited,
+.mh-topbar .mh-topbar__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #2b2f36;
+  font-weight: 400;
+  text-decoration: none;
+}
+
+.mh-topbar a.mh-topbar__link:hover,
+.mh-topbar a.mh-topbar__link:focus {
+  color: var(--color-primary-text, #2B6E8F);
+  text-decoration: none;
+}
+
+.mh-topbar .mh-topbar__language.is-current {
+  font-weight: 700;
+}
+
+.mh-topbar__language + .mh-topbar__language::before {
+  content: "|";
+  margin-right: 8px;
+  color: #c3cfdb;
+  font-weight: 400;
+}
+
+.mh-topbar__language .mh-flag {
+  width: 20px;
+  height: 14px;
+  border-radius: 2px;
+}
+
+.mh-topbar__icon {
+  width: 15px;
+  height: 15px;
+}
+
+.mh-topbar__sep {
+  width: 1px;
+  height: 18px;
+  margin: 0 6px;
+  background: #c3cfdb;
+}
+
+@media (max-width: 960px) {
+  .mh-topbar {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .mh-topbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mh-topbar__inner {
+    width: max-content;
+    min-width: 100%;
+    min-height: 36px;
+    margin: 0;
+    padding: 0 16px;
+  }
+}
+
+/* ==========================================================================
+   Zoekbalk in webshopstijl in de header, rechts van het logo,
+   met de filter Nieuw/Gebruikt in het veld (resources/js/site/shop-search.js).
+   ========================================================================== */
+
+.mh-header__shopsearch {
+  flex: 1 1 420px;
+  max-width: 560px;
+  min-width: 220px;
 }
 
 .mh-shopsearch {
   display: flex;
   align-items: stretch;
-  width: min(100%, 760px);
-  height: 44px;
   margin: 0;
   background: #fff;
-  border: 1px solid #fff;
+  border: 1px solid var(--mh-border);
   border-radius: var(--mh-radius);
+  transition: border-color .2s ease, box-shadow .2s ease;
 }
 
 .mh-shopsearch:focus-within {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
-  outline-offset: 2px;
+  border-color: var(--mh-primary);
+  box-shadow: 0 0 0 3px rgba(43, 110, 143, 0.15);
 }
 
+/* Invoerveld met vergrootglas ervoor, zoals de zoekbalk van de vacaturebanken. */
+.mh-shopsearch__keywords {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.mh-shopsearch__keywords::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 11px;
+  width: 15px;
+  height: 15px;
+  transform: translateY(-50%);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232B6E8F' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E") no-repeat center / contain;
+  pointer-events: none;
+}
+
+.mh-shopsearch input.mh-shopsearch__input {
+  width: 100%;
+  height: 46px;
+  padding: 0 10px 0 34px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--mh-text);
+  font-family: var(--font-text);
+  font-size: 14px;
+  outline: none;
+  box-shadow: none;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.mh-shopsearch input.mh-shopsearch__input::placeholder {
+  color: #333;
+  opacity: 1;
+}
+
+/* Keuze Nieuw/Gebruikt rechts in het veld, zoals "+ 25 km" bij de vacaturebanken. */
 .mh-shopsearch__filter {
   position: relative;
   flex: 0 0 auto;
   display: flex;
+  border-left: 1px solid var(--mh-border);
 }
 
-.mh-shopsearch__filter-toggle {
+.mh-shopsearch button.mh-shopsearch__filter-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 100%;
-  padding: 0 14px;
+  gap: 8px;
+  height: 46px;
+  padding: 0 10px 0 12px;
   border: 0;
-  border-right: 1px solid var(--mh-border);
-  border-radius: var(--mh-radius) 0 0 var(--mh-radius);
-  background: #F4F3F0;
+  border-radius: 0;
+  background: transparent;
   color: var(--mh-text);
   font-family: var(--font-text);
-  font-size: var(--text-sm);
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 400;
   line-height: 1;
+  white-space: nowrap;
   cursor: pointer;
 }
 
-.mh-shopsearch__filter-toggle:hover,
-.mh-shopsearch__filter-toggle:focus-visible {
-  background: #EAE8E4;
+.mh-shopsearch button.mh-shopsearch__filter-toggle:hover,
+.mh-shopsearch button.mh-shopsearch__filter-toggle:focus {
+  background: transparent;
+  color: var(--mh-text);
   outline: none;
+  box-shadow: none;
+}
+
+.mh-shopsearch button.mh-shopsearch__filter-toggle:focus-visible {
+  outline: 2px solid var(--mh-primary);
+  outline-offset: -2px;
 }
 
 .mh-shopsearch__chev {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
+  color: var(--color-primary-text, #2B6E8F);
   transition: transform .15s ease;
 }
 
@@ -1455,15 +1591,16 @@ button.mh-header-search__submit {
 .mh-shopsearch__options {
   position: absolute;
   top: calc(100% + 6px);
-  left: 0;
+  right: 0;
   z-index: 9010;
-  min-width: 160px;
+  min-width: 132px;
   margin: 0;
   padding: 6px;
   list-style: none;
   background: #fff;
   border: 1px solid var(--mh-border);
   border-radius: var(--mh-radius);
+  box-shadow: 0 10px 28px rgba(37, 79, 110, 0.12);
 }
 
 .mh-shopsearch__options[hidden] {
@@ -1471,18 +1608,23 @@ button.mh-header-search__submit {
 }
 
 .mh-shopsearch__options li {
-  padding: 9px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
   border-radius: 4px;
   color: var(--mh-text);
   font-family: var(--font-text);
-  font-size: var(--text-sm);
+  font-size: 14px;
   line-height: 1.2;
+  white-space: nowrap;
   cursor: pointer;
 }
 
 .mh-shopsearch__options li:hover,
 .mh-shopsearch__options li:focus {
-  background: #F4F3F0;
+  background: rgba(43, 110, 143, 0.08);
   outline: none;
 }
 
@@ -1491,42 +1633,35 @@ button.mh-header-search__submit {
   font-weight: 600;
 }
 
-.mh-shopsearch__input {
-  flex: 1 1 auto;
-  min-width: 0;
-  height: 100%;
-  padding: 0 14px;
-  border: 0;
-  background: transparent;
-  color: var(--mh-text);
-  font-family: var(--font-text);
-  font-size: var(--text-sm);
-  outline: none;
-  box-shadow: none;
-  appearance: none;
-  -webkit-appearance: none;
+.mh-shopsearch__options li[aria-selected="true"]::after {
+  content: '';
+  width: 14px;
+  height: 14px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232B6E8F' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") no-repeat center / contain;
 }
 
-.mh-shopsearch__submit {
+.mh-shopsearch button.mh-shopsearch__submit {
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 52px;
-  height: 100%;
-  padding: 0;
+  min-width: 56px;
+  height: 46px;
+  padding: 0 16px;
   border: 0;
-  border-left: 1px solid var(--mh-border);
-  border-radius: 0 var(--mh-radius) var(--mh-radius) 0;
-  background: #fff;
-  color: var(--color-primary-text, #2B6E8F);
+  border-radius: 0 4px 4px 0;
+  background: var(--mh-primary);
+  color: #fff;
   cursor: pointer;
+  transition: background-color .18s ease;
 }
 
-.mh-shopsearch__submit:hover,
-.mh-shopsearch__submit:focus-visible {
-  background: #F4F3F0;
+.mh-shopsearch button.mh-shopsearch__submit:hover,
+.mh-shopsearch button.mh-shopsearch__submit:focus {
+  background: var(--mh-secondary);
+  color: #fff;
   outline: none;
+  box-shadow: none;
 }
 
 .mh-shopsearch__submit svg {
@@ -1534,22 +1669,24 @@ button.mh-header-search__submit {
   height: 20px;
 }
 
+/* Op mobiel staat de zoekbalk op een eigen rij onder logo en menuknop. */
 @media (max-width: 960px) {
-  .mh-topbar__inner {
-    width: calc(100% - 32px);
+  .mh-header__inner {
+    flex-wrap: wrap;
+  }
+
+  .mh-header__shopsearch {
+    order: 10;
+    flex: 1 1 100%;
+    max-width: none;
+    min-width: 0;
+    margin-bottom: 12px;
   }
 }
 
 @media (max-width: 480px) {
-  .mh-shopsearch__filter-toggle {
-    padding: 0 10px;
-  }
-
-  .mh-shopsearch__input {
-    padding: 0 10px;
-  }
-
-  .mh-shopsearch__submit {
-    width: 44px;
+  .mh-shopsearch button.mh-shopsearch__submit {
+    min-width: 48px;
+    padding: 0 12px;
   }
 }

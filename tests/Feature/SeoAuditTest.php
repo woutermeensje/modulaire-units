@@ -95,7 +95,7 @@ class SeoAuditTest extends TestCase
         $content = $this->get('/')->assertOk()->getContent();
 
         $this->assertSame(1, substr_count($content, '<h1'));
-        $this->assertStringContainsString('<h1 class="mh-home-hero__title">Modulaire units, koop en huur</h1>', $content);
+        $this->assertStringContainsString('<h1 class="mh-home-intro__title">Modulaire units, koop en huur</h1>', $content);
         $this->assertStringContainsString('<h2 id="mh-home-blocks-title" class="mh-home-blocks__title">Modulaire Huisvesting</h2>', $content);
     }
 

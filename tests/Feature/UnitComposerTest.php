@@ -179,7 +179,7 @@ class UnitComposerTest extends TestCase
 
         $this->get('/')
             ->assertOk()
-            ->assertSeeInOrder(['mh-home-hero__title', 'Stel je eigen unit samen', 'data-composer', 'Welkom bij de modulaire units'], false)
+            ->assertSeeInOrder(['mh-home-intro__title', 'Stel je eigen unit samen', 'data-composer', 'Welkom bij de modulaire units'], false)
             ->assertSee('data-preview-url="/unit-samensteller/voorbeeld"', false)
             ->assertDontSee('Type gebruik')
             ->assertDontSee('Bewerken met AI');

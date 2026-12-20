@@ -13,6 +13,7 @@ use App\Services\Content\UnitTypesOverview;
 use App\Support\HeadingOutline;
 use App\Support\Locale;
 use App\Support\Seo;
+use App\Support\SiteUrl;
 use App\Support\UnitConfiguration;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -135,7 +136,7 @@ class PageController extends Controller
             // The home page has its h1 in the hero; on other pages the hero title is decoration and the page heading is shown when the content has none.
             'showTitle' => ! $page->isHome() && ($page->show_title || ! HeadingOutline::hasH1($content)),
             'seo' => Seo::for($page, $page->excerpt),
-            ...($page->source('path') === '' ? ['composer' => $this->composer($request)] : []),
+            ...($page->source('path') === '' ? ['composer' => $this->composer($request), 'heroChoices' => $this->heroChoices($page)] : []),
             ...(in_array($page->source('path'), self::BLOCK_PAGES, true) ? ['blocks' => app(ContentBlocks::class)->build($page)] : []),
         ]);
     }
@@ -149,6 +150,38 @@ class PageController extends Controller
     {
         return [
             'configuration' => UnitConfiguration::fromShareCode((string) $request->query(UnitConfiguration::SHARE_KEY, '')),
+        ];
+    }
+
+    /**
+     * The two blocks of the home page hero, kopen on the left and huren on the right, each with its own photo; they replace the hero photo and button.
+     *
+     * @return list<array{image: ?string, title: string, text: string, button_text: string, button_url: string, link_text: string, link_url: string}>
+     */
+    private function heroChoices(Page $home): array
+    {
+        $composerUrl = $home->hero['button_url'] ?? '/unit-samensteller/';
+        $pageUrl = fn (string $path): string => Page::query()->where('path', $path)->first()?->url() ?? '/'.$path.'/';
+
+        return [
+            [
+                'image' => '/marketing/units/kantoorunits.jpg',
+                'title' => __('Modulaire units kopen'),
+                'text' => __('Nieuw of gebruikt, voor een paar units of een heel project. De unit is daarna van jou.'),
+                'button_text' => __('Units kopen'),
+                'button_url' => $pageUrl('kopen'),
+                'link_text' => __('Of stel zelf je unit samen'),
+                'link_url' => $composerUrl,
+            ],
+            [
+                'image' => SiteUrl::media($home->hero['image'] ?? null),
+                'title' => __('Modulaire units huren'),
+                'text' => __('Tijdelijk extra ruimte nodig? Huur een unit voor een paar maanden of een paar jaar.'),
+                'button_text' => __('Units huren'),
+                'button_url' => $pageUrl('huren'),
+                'link_text' => __('Of stel zelf je unit samen'),
+                'link_url' => $composerUrl,
+            ],
         ];
     }
 

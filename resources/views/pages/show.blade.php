@@ -14,7 +14,11 @@
 
 @section('content')
     @if ($hasHero)
-        @include('partials.hero', ['hero' => $page->hero, 'titleIsHeading' => $page->isHome()])
+        @if (! empty($heroChoices))
+            @include('partials.home-hero', ['hero' => $page->hero, 'choices' => $heroChoices])
+        @else
+            @include('partials.hero', ['hero' => $page->hero, 'titleIsHeading' => $page->isHome()])
+        @endif
     @endif
 
     @isset($composer)

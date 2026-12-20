@@ -1,0 +1,188 @@
+/* =========================================================
+   Homepage hero: title and text on top, below two blocks
+   (kopen | huren) of 50% within the 1200px container,
+   each with its own photo (partials/home-hero.blade.php).
+   ========================================================= */
+
+.mh-home-intro {
+    padding: 56px 0 64px;
+    background: var(--color-bg, #FBFAF8);
+}
+
+.mh-home-intro__inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* No side padding while the screen is wider than the container; below that the content keeps 16px from the edge. */
+@media (max-width: 1232px) {
+    .mh-home-intro__inner {
+        padding: 0 16px;
+    }
+}
+
+.mh-home-intro__header {
+    max-width: 75%;
+    margin: 0 0 32px;
+}
+
+.mh-home-intro .mh-home-intro__title {
+    margin: 0;
+    font-family: var(--font-text);
+    font-size: 28px;
+    font-weight: var(--weight-hero-title);
+    line-height: 1.22;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--color-text, #333);
+}
+
+.mh-home-intro__subtitle {
+    margin: 12px 0 0;
+    max-width: 68ch;
+    font-family: var(--font-text);
+    font-size: var(--text-base);
+    line-height: 1.65;
+    color: var(--color-text, #333);
+}
+
+.mh-home-intro__choices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.mh-home-intro__choice {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: 420px;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: 5px;
+    background-color: var(--color-primary, #2B6E8F);
+    background-size: cover;
+    background-position: center;
+}
+
+/* Dark at the bottom, where the text is; the photo stays visible at the top. */
+.mh-home-intro__choice::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, rgba(31, 86, 112, 0.25) 0%, rgba(31, 86, 112, 0.65) 45%, rgba(31, 86, 112, 0.92) 100%);
+}
+
+.mh-home-intro__choice-body {
+    padding: 32px;
+}
+
+.mh-home-intro .mh-home-intro__choice-title {
+    margin: 0 0 10px;
+    font-family: var(--font-text);
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    line-height: 1.25;
+    color: #fff;
+}
+
+.mh-home-intro__choice-text {
+    margin: 0 0 24px;
+    max-width: 46ch;
+    font-family: var(--font-text);
+    font-size: var(--text-base);
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.mh-home-intro__choice-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
+}
+
+.mh-home-intro .mh-home-intro__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 50px;
+    padding: 12px 28px;
+    border-radius: 5px;
+    background: var(--color-highlight, #6FAA7B);
+    font-family: var(--font-text);
+    font-size: var(--text-base);
+    font-weight: 600;
+    line-height: 1.4;
+    text-decoration: none;
+    color: #fff;
+    box-sizing: border-box;
+    transition: background 0.15s;
+}
+
+.mh-home-intro .mh-home-intro__button:hover,
+.mh-home-intro .mh-home-intro__button:focus {
+    background: var(--color-highlight-dark, #5A9367);
+    color: #fff;
+}
+
+.mh-home-intro .mh-home-intro__link {
+    font-family: var(--font-text);
+    font-size: var(--text-base);
+    font-weight: 500;
+    text-decoration: none;
+    color: #fff;
+}
+
+.mh-home-intro .mh-home-intro__link:hover,
+.mh-home-intro .mh-home-intro__link:focus {
+    text-decoration: none;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+@media (max-width: 960px) {
+    .mh-home-intro {
+        padding: 40px 0 48px;
+    }
+
+    .mh-home-intro__header {
+        max-width: 100%;
+        margin-bottom: 24px;
+    }
+
+    .mh-home-intro .mh-home-intro__title {
+        font-size: var(--text-2xl);
+    }
+
+    .mh-home-intro__choice {
+        min-height: 360px;
+    }
+}
+
+@media (max-width: 760px) {
+    .mh-home-intro__choices {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .mh-home-intro__choice {
+        min-height: 320px;
+    }
+
+    .mh-home-intro__choice-body {
+        padding: 24px;
+    }
+
+    .mh-home-intro .mh-home-intro__choice-title {
+        font-size: var(--text-xl);
+    }
+
+    .mh-home-intro__choice-actions {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+    }
+}
